@@ -3,13 +3,25 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Activity, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import {
+  Activity,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Dumbbell,
+  ShieldCheck,
+  Target, Flame, Heart, Leaf, CalendarDays, Ruler, Settings2,
+} from "lucide-react";
+import { SetupArtwork } from "@/components/trainer/SetupArtwork";
 import { useAuth } from "@/lib/context/AuthContext";
+import { safeRedirectPath } from "@/lib/auth/redirect";
+import { SessionRecovery } from "@/components/auth/SessionRecovery";
 import { useProgram } from "./ProgramProvider";
 import {
   allergyLabels,
   dietLabels,
   equipmentLabels,
+  focusLabels,
   goalLabels,
   preferencesSchema,
   weekdayNames,
@@ -22,27 +34,15 @@ type Form = Omit<Preferences, "age" | "heightCm" | "weightKg"> & {
   heightCm: string;
   weightKg: string;
 };
-const draftSchema = z.object({
-  form: preferencesSchema
-    .omit({ age: true, heightCm: true, weightKg: true, trainingDays: true })
-    .extend({
-      age: z.string().max(10),
-      heightCm: z.string().max(10),
-      weightKg: z.string().max(10),
-      trainingDays: z.array(z.number().int().min(0).max(6)).max(7),
-    }),
-  step: z.number().int().min(0).max(4),
-  savedAt: z.number(),
-  base: z.string().nullable(),
-});
 const defaults: Form = {
   goal: "muscle_gain",
+  focus: "full_body",
   age: "",
   heightCm: "",
   weightKg: "",
   sex: "skip",
   experience: "beginner",
-  equipment: ["dumbbells", "bench", "barbell", "cable", "leg_press"],
+  equipment: ["dumbbells", "bench", "barbell", "cable", "leg_press", "machine"],
   trainingDays: [1, 3, 5],
   duration: 45,
   activity: "seated",
@@ -52,64 +52,129 @@ const defaults: Form = {
   needsProfessionalGuidance: false,
   timeZone: "Asia/Kolkata",
 };
+const STEPS = [
+  [
+    "Let's make it personal.",
+    "Choose the option used for your calorie estimate. You can skip this.",
+  ],
+  [
+    "Where do you want to focus?",
+    "We'll keep your plan balanced, with extra attention here.",
+  ],
+  ["What's your main goal?", "Choose the goal that matters most right now."],
+  [
+    "Where are you starting?",
+    "Your experience helps us choose a manageable starting routine.",
+  ],
+  [
+    "Anything we should know?",
+    "Choose professional guidance if pain, injury, pregnancy or a medical restriction affects your training.",
+  ],
+  [
+    "How active is your day?",
+    "Think about your usual day outside your workouts.",
+  ],
+  [
+    "Where will you train?",
+    "Choose a starting setup. You can adjust every piece of equipment.",
+  ],
+  [
+    "Make it a routine.",
+    "Choose 2–5 days you can repeat. Start with room to recover.",
+  ],
+  [
+    "A little about you.",
+    "These measurements help estimate your starting food portions.",
+  ],
+  [
+    "What fits your plate?",
+    "Choose your food preference and tell us about any exclusions.",
+  ],
+  [
+    "Your starting plan.",
+    "Check your choices. Everything can be changed later.",
+  ],
+] as const;
+const draftSchema = z.object({
+  form: preferencesSchema
+    .omit({ age: true, heightCm: true, weightKg: true, trainingDays: true })
+    .extend({
+      age: z.string().max(10),
+      heightCm: z.string().max(10),
+      weightKg: z.string().max(10),
+      trainingDays: z.array(z.number().int().min(0).max(6)).max(7),
+    }),
+  step: z
+    .number()
+    .int()
+    .min(0)
+    .max(STEPS.length - 1),
+  savedAt: z.number(),
+  base: z.string().nullable(),
+});
+// Start with the user's goal; leave optional estimate inputs until the plan has context.
+const STEP_ORDER = [2, 1, 6, 3, 7, 8, 0, 5, 9, 4, 10];
+const STEP_LABELS = ["Estimate", "Focus", "Goal", "Experience", "Health", "Activity", "Equipment", "Schedule", "Body details", "Food", "Review"];
 export function ConsumerOnboarding() {
-  const { user, isLoading, activePlan } = useAuth();
+  const { user, isLoading, activePlan, initializationError } = useAuth();
   const { program, loading, error: loadError, refresh, save } = useProgram();
   const router = useRouter();
   const submitted = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [data, setData] = useState<Form>(defaults);
   const [initialized, setInitialized] = useState(false);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(STEP_ORDER[0]);
+  const stepIndex = STEP_ORDER.indexOf(step);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showSteps, setShowSteps] = useState(false);
+  const draftKey = `ironsync:preferences:v2:${user?.id}`;
   useEffect(() => {
     if (!isLoading && !user)
-      router.replace("/auth?mode=signin&next=/onboarding");
+      router.replace(
+        `/auth?mode=signin&next=${encodeURIComponent("/onboarding" + window.location.search)}`,
+      );
   }, [isLoading, user, router]);
   useEffect(() => {
     if (loading || initialized || !user) return;
-    if (program)
-      setData({
-        ...program.preferences,
-        age: String(program.preferences.age),
-        heightCm: String(program.preferences.heightCm),
-        weightKg: String(program.preferences.weightKg),
-      });
-    else
-      setData((previous) => ({
-        ...previous,
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        ...(activePlan?.weightKg
-          ? { weightKg: String(activePlan.weightKg) }
-          : {}),
-        ...(activePlan?.heightCm
-          ? { heightCm: String(activePlan.heightCm) }
-          : {}),
-      }));
+    const p = program?.preferences;
+    let form: Form = p
+      ? {
+          ...p,
+          focus: p.focus || "full_body",
+          age: String(p.age),
+          heightCm: String(p.heightCm),
+          weightKg: String(p.weightKg),
+        }
+      : {
+          ...defaults,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          weightKg: activePlan?.weightKg ? String(activePlan.weightKg) : "",
+          heightCm: activePlan?.heightCm ? String(activePlan.heightCm) : "",
+        };
     try {
       const draft = draftSchema.safeParse(
-        JSON.parse(
-          sessionStorage.getItem(`ironsync:preferences:${user.id}`) || "null",
-        ),
+        JSON.parse(sessionStorage.getItem(draftKey) || "null"),
       );
       if (
         draft.success &&
         draft.data.base === (program?.createdAt || null) &&
         Date.now() - draft.data.savedAt < 86400000
       ) {
-        setData(draft.data.form);
+        form = draft.data.form;
         setStep(draft.data.step);
       }
     } catch {
-      /* A blocked browser store does not prevent cloud saving. */
+      /* Draft storage is optional. */
     }
+    setData(form);
     setInitialized(true);
-  }, [loading, initialized, user, program, activePlan]);
+  }, [loading, initialized, user, program, activePlan, draftKey]);
   useEffect(() => {
     if (!initialized || !user || submitted.current) return;
     try {
       sessionStorage.setItem(
-        `ironsync:preferences:${user.id}`,
+        draftKey,
         JSON.stringify({
           form: data,
           step,
@@ -118,34 +183,44 @@ export function ConsumerOnboarding() {
         }),
       );
     } catch {
-      /* Form remains usable in memory. */
+      /* The form remains usable. */
     }
-  }, [data, step, initialized, user, program?.createdAt]);
+  }, [data, step, initialized, user, program?.createdAt, draftKey]);
   const update = <K extends keyof Form>(key: K, value: Form[K]) =>
-    setData((previous) => ({ ...previous, [key]: value }));
+    setData((p) => ({ ...p, [key]: value }));
   function toggle<K extends "equipment" | "trainingDays" | "allergies">(
     key: K,
     value: Form[K][number],
   ) {
-    setData((previous) => ({
-      ...previous,
-      [key]: (previous[key] as (string | number)[]).includes(value)
-        ? previous[key].filter((item) => item !== value)
-        : [...previous[key], value],
+    setData((p) => ({
+      ...p,
+      [key]: (p[key] as (string | number)[]).includes(value)
+        ? p[key].filter((item) => item !== value)
+        : [...p[key], value],
     }));
   }
-  const parsed = () =>
-    preferencesSchema.safeParse({
-      ...data,
-      age: Number(data.age),
-      heightCm: Number(data.heightCm),
-      weightKg: Number(data.weightKg),
-    });
-  function next() {
+  function move(index: number) {
+    if (busy) return;
+    setStep(index);
+    setShowSteps(false);
+    setError("");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  async function next() {
+    if (busy) return;
     setError("");
     if (
-      step === 1 &&
+      step === 7 &&
+      (data.trainingDays.length < 2 || data.trainingDays.length > 5)
+    ) {
+      setError("Choose 2 to 5 training days.");
+      return;
+    }
+    if (
+      step === 8 &&
       !(
+        Number.isInteger(Number(data.age)) &&
         Number(data.age) >= 18 &&
         Number(data.age) <= 75 &&
         Number(data.heightCm) >= 120 &&
@@ -155,44 +230,56 @@ export function ConsumerOnboarding() {
       )
     ) {
       setError(
-        "Enter age 18–75, height 120–230 cm and weight 40–220 kg. This automatic planner supports that adult range.",
+        "Enter age 18–75, height 120–230 cm and weight 40–220 kg. The automatic planner supports this adult range.",
       );
       return;
     }
-    if (
-      step === 2 &&
-      (data.trainingDays.length < 2 || data.trainingDays.length > 5)
-    ) {
-      setError("Choose 2 to 5 training days.");
+    if (stepIndex < STEP_ORDER.length - 1) {
+      move(STEP_ORDER[stepIndex + 1]);
       return;
     }
-    setStep(step + 1);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
-  async function submit() {
-    setError("");
-    const result = parsed();
-    if (!result.success) {
-      setError(result.error.issues[0].message);
+    const parsed = preferencesSchema.safeParse({
+      ...data,
+      age: Number(data.age),
+      heightCm: Number(data.heightCm),
+      weightKg: Number(data.weightKg),
+    });
+    if (!parsed.success) {
+      const field = parsed.error.issues[0].path[0];
+      const target = ["age", "heightCm", "weightKg"].includes(String(field)) ? 8 : field === "trainingDays" ? 7 : 10;
+      if (target !== 10) move(target);
+      setError(target === 8 ? "Add your age, height and weight to finish your plan. We won’t guess these details." : parsed.error.issues[0].message);
       return;
     }
     setBusy(true);
     try {
       submitted.current = true;
-      await save(result.data);
+      await save(parsed.data);
       try {
-        sessionStorage.removeItem(`ironsync:preferences:${user?.id}`);
-      } catch {
-        /* Optional draft storage. */
-      }
-      router.replace("/dashboard");
+        sessionStorage.removeItem(draftKey);
+      } catch {}
+      const destination = safeRedirectPath(
+        new URLSearchParams(window.location.search).get("next"),
+        "/dashboard/ready",
+      );
+      router.replace(
+        destination.startsWith("/dashboard/")
+          ? destination
+          : "/dashboard/ready",
+      );
     } catch (e) {
       submitted.current = false;
-      setError(e instanceof Error ? e.message : "Could not save. Try again.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Could not save. Your choices are still here.",
+      );
     } finally {
       setBusy(false);
     }
   }
+  if (initializationError)
+    return <SessionRecovery message={initializationError} />;
   if (isLoading || !user || loading || !initialized)
     return (
       <p className="p-8" role="status">
@@ -201,10 +288,8 @@ export function ConsumerOnboarding() {
     );
   if (loadError)
     return (
-      <div className="mx-auto max-w-lg p-6">
-        <h1 className="text-2xl font-semibold">
-          Your plan is temporarily unavailable.
-        </h1>
+      <div className="trainer-theme min-h-dvh p-8">
+        <h1 className="text-2xl font-bold">Let’s reconnect.</h1>
         <p className="my-4" role="alert">
           {loadError}
         </p>
@@ -213,469 +298,545 @@ export function ConsumerOnboarding() {
         </button>
       </div>
     );
-  const titles = [
-    "What are you working toward?",
-    "A little about you.",
-    "Make room for training.",
-    "Food that fits your day.",
-    "Your plan, your starting point.",
-  ];
-  const choice = (selected: boolean) =>
-    "flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors " +
-    (selected
-      ? "border-primary bg-primary text-background"
-      : "border-border bg-surface text-primary hover:border-primary-muted");
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="mx-auto flex max-w-2xl items-center justify-between px-5 py-6">
+    <div className="trainer-theme min-h-dvh bg-background text-primary">
+      <header className="mx-auto flex max-w-xl items-center justify-between px-5 py-5">
         <Link
           href={program ? "/dashboard" : "/"}
-          className="flex items-center gap-2 text-lg font-bold"
+          className="flex min-h-11 items-center gap-2 font-bold"
         >
-          <Activity className="h-5 w-5 text-accent" />
+          <Activity size={22} className="text-accent" />
           IronSync
         </Link>
-        <span className="text-xs text-primary-muted">
-          {program ? "Update preferences" : "Your first plan"}
-        </span>
+        <button type="button" disabled={busy} onClick={() => setShowSteps(v => !v)} aria-expanded={showSteps} aria-controls="setup-steps" className="flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 text-xs font-bold"><Settings2 size={16} /> All steps</button>
       </header>
-      <div className="mx-auto max-w-xl px-5 pb-12 pt-4">
-        <div className="mb-8 flex gap-2" aria-label={`Step ${step + 1} of 5`}>
-          {titles.map((title, i) => (
-            <span
-              key={title}
-              className={
-                "h-1 flex-1 rounded-full " +
-                (i <= step ? "bg-accent" : "bg-border")
-              }
+      <main className="mx-auto max-w-xl px-5 pb-40 pt-2 sm:rounded-3xl sm:border sm:border-border sm:bg-surface sm:p-8 sm:pb-40">
+        {showSteps && <nav id="setup-steps" aria-label="Setup steps" className="mb-5 grid grid-cols-3 gap-2 rounded-2xl border border-border p-3">{STEP_ORDER.map((id, index) => <button key={id} type="button" disabled={busy} aria-current={step === id ? "step" : undefined} onClick={() => move(id)} className={`min-h-14 rounded-xl px-2 py-2 text-left text-xs ${step === id ? "bg-accent text-white" : "bg-surface-elevated"}`}><span className="block text-[10px] opacity-70">{String(index + 1).padStart(2, "0")}</span>{STEP_LABELS[id]}</button>)}</nav>}
+        <div className="mb-7 flex items-center gap-4">
+          <button
+            disabled={stepIndex === 0 || busy}
+            onClick={() => move(STEP_ORDER[stepIndex - 1])}
+            aria-label="Previous step"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border disabled:opacity-25"
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <div
+            role="progressbar"
+            aria-label="Plan setup"
+            aria-valuemin={0}
+            aria-valuemax={STEPS.length}
+            aria-valuenow={stepIndex + 1}
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-border"
+          >
+            <div
+              className="h-full rounded-full bg-[#d91f35]"
+              style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }}
             />
-          ))}
+          </div>
+          <span className="text-xs tabular-nums text-primary-muted">
+            {stepIndex + 1}/{STEPS.length}
+          </span>
         </div>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary-muted">
-          Step {step + 1} of 5
-        </p>
-        <h1 className="mb-3 text-3xl font-semibold tracking-tight">
-          {titles[step]}
+        <div className="mb-4 flex items-center gap-4 rounded-2xl bg-surface-elevated px-3">
+          <SetupArtwork variant={step === 9 ? "food" : [0, 8].includes(step) ? "body" : "train"} className="h-24 w-36 shrink-0 sm:h-28" />
+          <div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-accent">Your plan, your pace</p><p className="mt-1 text-base font-bold">{STEP_LABELS[step]}</p><p className="mt-1 text-xs text-primary-muted">Switch steps anytime.</p></div>
+        </div>
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="text-3xl font-extrabold leading-tight tracking-tight outline-none sm:text-4xl"
+        >
+          {STEPS[step][0]}
         </h1>
-        <p className="mb-7 text-sm leading-relaxed text-primary-muted">
-          {
-            [
-              "Choose one main goal. You can change it later.",
-              "Your measurements help estimate a starting plan. Your information stays with your account.",
-              "Choose days you can repeat, and only equipment you can use.",
-              "We calculate portions from food records and respect your exclusions.",
-              "Review the details below. Your workout history will stay safe when you update a plan.",
-            ][step]
-          }
+        <p className="mb-7 mt-3 text-sm leading-relaxed text-primary-muted">
+          {STEPS[step][1]}
         </p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (step < 4) next();
-            else void submit();
+            void next();
           }}
-          className="space-y-6"
         >
-          {step === 0 && (
-            <fieldset className="grid gap-3">
-              <legend className="sr-only">Main goal</legend>
-              {Object.entries(goalLabels).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={data.goal === value}
-                  onClick={() => update("goal", value as Preferences["goal"])}
-                  className={choice(data.goal === value) + " py-5"}
-                >
-                  <span className="text-base">{label}</span>
-                  {data.goal === value && <Check className="h-5 w-5" />}
-                </button>
-              ))}
-            </fieldset>
-          )}
-          {step === 1 && (
-            <>
-              <div className="grid grid-cols-2 gap-4">
-                <label className="text-sm font-medium">
-                  Age
-                  <input
-                    className={field}
-                    type="number"
-                    inputMode="numeric"
-                    value={data.age}
-                    onChange={(e) => update("age", e.target.value)}
-                    min={18}
-                    max={75}
-                    required
+          <div key={step} className="onboarding-options space-y-3">
+            {step === 0 && (
+              <>
+                {(
+                  [
+                    ["male", "Male"],
+                    ["female", "Female"],
+                    ["skip", "Skip calorie estimation"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Choice
+                    key={value}
+                    label={label}
+                    description={
+                      value === "skip"
+                        ? "Get standard food portions without a calorie target"
+                        : "Used only in the energy estimate"
+                    }
+                    selected={data.sex === value}
+                    onClick={() => update("sex", value)}
                   />
-                </label>
-                <label className="text-sm font-medium">
-                  Height (cm)
-                  <input
-                    className={field}
-                    type="number"
-                    inputMode="decimal"
-                    value={data.heightCm}
-                    onChange={(e) => update("heightCm", e.target.value)}
-                    min={120}
-                    max={230}
-                    step="any"
-                    required
+                ))}
+                <p className="pt-3 text-xs leading-relaxed text-primary-muted">
+                  Your training choices are based on your goal and ability. This
+                  choice does not limit your exercise library.
+                </p>
+              </>
+            )}
+            {step === 1 && (
+              <div className="grid grid-cols-2 gap-3">
+                {Object.entries(focusLabels).map(([value, label]) => (
+                  <Choice
+                    key={value}
+                    compact
+                    label={label}
+                    selected={(data.focus || "full_body") === value}
+                    onClick={() =>
+                      update("focus", value as Preferences["focus"])
+                    }
                   />
-                </label>
+                ))}
               </div>
-              <label className="block text-sm font-medium">
-                Weight (kg)
-                <input
-                  className={field}
-                  type="number"
-                  inputMode="decimal"
-                  value={data.weightKg}
-                  onChange={(e) => update("weightKg", e.target.value)}
-                  min={40}
-                  max={220}
-                  step="any"
-                  required
+            )}
+            {step === 2 &&
+              Object.entries(goalLabels).map(([value, label], i) => (
+                <Choice
+                  key={value}
+                  label={label}
+                  description={
+                    [
+                      "Build a sustainable routine",
+                      "Train to build muscle over time",
+                      "Practice controlled strength work",
+                      "Move regularly and feel more capable",
+                    ][i]
+                  }
+                  selected={data.goal === value}
+                  onClick={() => update("goal", value as Preferences["goal"])}
                 />
-              </label>
-              <label className="block text-sm font-medium">
-                Sex used for the calorie formula
-                <select
-                  className={field}
-                  value={data.sex}
-                  onChange={(e) =>
-                    update("sex", e.target.value as Preferences["sex"])
-                  }
-                >
-                  <option value="skip">Skip calorie estimation</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                </select>
-              </label>
-              <label className="block text-sm font-medium">
-                Your usual day
-                <select
-                  className={field}
-                  value={data.activity}
-                  onChange={(e) =>
-                    update(
-                      "activity",
-                      e.target.value as Preferences["activity"],
-                    )
-                  }
-                >
-                  <option value="seated">Mostly sitting</option>
-                  <option value="mixed">Some sitting, some walking</option>
-                  <option value="active">
-                    Mostly on my feet / physical work
-                  </option>
-                </select>
-              </label>
-              <label className="flex items-start gap-3 rounded-xl border border-border p-4 text-sm leading-relaxed">
-                <input
-                  type="checkbox"
-                  checked={data.needsProfessionalGuidance}
-                  onChange={(e) =>
-                    update("needsProfessionalGuidance", e.target.checked)
-                  }
-                  className="mt-1 h-5 w-5 shrink-0 accent-accent"
+              ))}
+            {step === 3 &&
+              (["beginner", "intermediate", "advanced"] as const).map(
+                (value, i) => (
+                  <Choice
+                    key={value}
+                    label={
+                      [
+                        "Just getting started",
+                        "I train sometimes",
+                        "I train consistently",
+                      ][i]
+                    }
+                    description={
+                      [
+                        "Beginner · simple movements and fewer sets",
+                        "Intermediate · familiar with the basics",
+                        "Experienced · comfortable managing training loads",
+                      ][i]
+                    }
+                    selected={data.experience === value}
+                    onClick={() => update("experience", value)}
+                  />
+                ),
+              )}
+            {step === 4 && (
+              <>
+                <div className="mb-5 flex gap-3 rounded-2xl bg-surface-elevated p-4 text-sm">
+                  <ShieldCheck className="shrink-0 text-accent" size={22} />
+                  <p>
+                    We can save a trainer-approved routine if automatic exercise
+                    suggestions aren’t suitable.
+                  </p>
+                </div>
+                <Choice
+                  label="No restrictions to declare"
+                  selected={!data.needsProfessionalGuidance}
+                  onClick={() => update("needsProfessionalGuidance", false)}
                 />
-                I am pregnant/breastfeeding, have an injury or medical
-                restriction, or need a clinician-prescribed diet.{" "}
-                <span className="sr-only">
-                  Automatic planning will be paused
-                </span>
-              </label>
-              <p className="text-xs text-primary-muted">
-                If selected, automatic training and diet recommendations pause.
-                You can still use the training log.
-              </p>
-            </>
-          )}
-          {step === 2 && (
-            <>
-              <label className="block text-sm font-medium">
-                Training experience
-                <select
-                  className={field}
-                  value={data.experience}
-                  onChange={(e) =>
-                    update(
-                      "experience",
-                      e.target.value as Preferences["experience"],
-                    )
+                <Choice
+                  label="I need professional guidance"
+                  description="Keep the logger; pause automatic exercise and diet recommendations"
+                  selected={data.needsProfessionalGuidance}
+                  onClick={() => update("needsProfessionalGuidance", true)}
+                />
+              </>
+            )}
+            {step === 5 &&
+              (["seated", "mixed", "active"] as const).map((value, i) => (
+                <Choice
+                  key={value}
+                  label={
+                    [
+                      "Mostly sitting",
+                      "A mix of sitting and moving",
+                      "On my feet most of the day",
+                    ][i]
                   }
-                >
-                  <option value="beginner">New or getting back into it</option>
-                  <option value="intermediate">Training regularly</option>
-                  <option value="advanced">Experienced lifter</option>
-                </select>
-              </label>
-              <fieldset>
-                <legend className="mb-3 text-sm font-medium">
-                  Training days · choose 2–5
-                </legend>
-                <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                  description={
+                    [
+                      "Desk work or study",
+                      "Regular walking and everyday activity",
+                      "Physically active work or daily routine",
+                    ][i]
+                  }
+                  selected={data.activity === value}
+                  onClick={() => update("activity", value)}
+                />
+              ))}
+            {step === 6 && (
+              <>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    ["No equipment", []],
+                    ["Dumbbells", ["dumbbells"]],
+                    [
+                      "Gym",
+                      [
+                        "dumbbells",
+                        "bench",
+                        "barbell",
+                        "cable",
+                        "leg_press",
+                        "machine",
+                      ],
+                    ],
+                  ].map(([label, items]) => (
+                    <button
+                      key={String(label)}
+                      type="button"
+                      aria-pressed={
+                        Array.isArray(items) &&
+                        data.equipment.length === items.length &&
+                        items.every((item) =>
+                          data.equipment.includes(
+                            item as Preferences["equipment"][number],
+                          ),
+                        )
+                      }
+                      className={
+                        secondary +
+                        " !px-2 !text-xs " +
+                        (Array.isArray(items) &&
+                        data.equipment.length === items.length &&
+                        items.every((item) =>
+                          data.equipment.includes(
+                            item as Preferences["equipment"][number],
+                          ),
+                        )
+                          ? "!border-accent !bg-accent-muted !text-accent"
+                          : "")
+                      }
+                      onClick={() =>
+                        update("equipment", items as Preferences["equipment"])
+                      }
+                    >
+                      {String(label)}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-3 rounded-xl bg-surface-elevated p-4 text-sm">
+                  <Dumbbell size={20} />
+                  <span>
+                    {data.equipment.length
+                      ? `${data.equipment.length} equipment types selected`
+                      : "Bodyweight workouts only"}
+                  </span>
+                </div>
+                <details className="rounded-2xl border border-border p-4">
+                  <summary className="cursor-pointer text-sm font-semibold">
+                    Customize equipment
+                  </summary>
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    {Object.entries(equipmentLabels).map(([id, label]) => (
+                      <Choice
+                        compact
+                        key={id}
+                        label={label}
+                        selected={data.equipment.includes(
+                          id as Preferences["equipment"][number],
+                        )}
+                        onClick={() =>
+                          toggle(
+                            "equipment",
+                            id as Preferences["equipment"][number],
+                          )
+                        }
+                      />
+                    ))}
+                  </div>
+                </details>
+                <p className="pt-2 text-xs text-primary-muted">
+                  Only select equipment you can use. Barbell means a suitable
+                  rack is available.
+                </p>
+              </>
+            )}
+            {step === 7 && (
+              <>
+                <div className="grid grid-cols-7 gap-1.5">
                   {[1, 2, 3, 4, 5, 6, 0].map((day) => (
                     <button
-                      type="button"
                       key={day}
+                      type="button"
                       aria-label={weekdayNames[day]}
                       aria-pressed={data.trainingDays.includes(day)}
-                      className={
-                        choice(data.trainingDays.includes(day)) +
-                        " justify-center !px-2"
-                      }
                       onClick={() => toggle("trainingDays", day)}
+                      className={`min-h-16 rounded-xl border text-xs font-bold ${data.trainingDays.includes(day) ? "border-[#d91f35] bg-[#d91f35] text-white" : "border-border bg-surface"}`}
                     >
                       {weekdayNames[day].slice(0, 3)}
                     </button>
                   ))}
                 </div>
-              </fieldset>
-              <fieldset>
-                <legend className="mb-3 text-sm font-medium">
-                  Time per session
-                </legend>
-                <div className="grid grid-cols-3 gap-2">
-                  {[30, 45, 60].map((duration) => (
-                    <button
-                      type="button"
-                      key={duration}
-                      aria-pressed={data.duration === duration}
-                      className={
-                        choice(data.duration === duration) + " justify-center"
-                      }
-                      onClick={() =>
-                        update("duration", duration as 30 | 45 | 60)
-                      }
-                    >
-                      {duration} min
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend className="mb-3 text-sm font-medium">
-                  Equipment available
-                </legend>
-                <button
-                  type="button"
-                  className="mb-3 text-sm underline underline-offset-4"
-                  onClick={() =>
-                    update(
-                      "equipment",
-                      data.equipment.length
-                        ? []
-                        : (Object.keys(
-                            equipmentLabels,
-                          ) as Preferences["equipment"]),
-                    )
-                  }
-                >
-                  {data.equipment.length
-                    ? "Use bodyweight only"
-                    : "Select gym equipment"}
-                </button>
-                <div className="grid grid-cols-2 gap-2">
-                  {Object.entries(equipmentLabels).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={data.equipment.includes(
-                        value as Preferences["equipment"][number],
-                      )}
-                      className={choice(
-                        data.equipment.includes(
-                          value as Preferences["equipment"][number],
-                        ),
-                      )}
-                      onClick={() =>
-                        toggle(
-                          "equipment",
-                          value as Preferences["equipment"][number],
-                        )
-                      }
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-3 text-xs text-primary-muted">
-                  No selection means bodyweight only. A barbell selection
-                  includes access to a safe rack.
+                <p className="!mb-7 text-xs text-primary-muted">
+                  {data.trainingDays.length} days selected. Leave recovery days
+                  between full-body sessions when possible.
                 </p>
-              </fieldset>
-            </>
-          )}
-          {step === 3 && (
-            <>
-              <fieldset>
-                <legend className="mb-3 text-sm font-medium">
-                  Eating preference
-                </legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {Object.entries(dietLabels).map(([value, label]) => (
-                    <button
+                <p className="text-sm font-bold">Time per workout</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {([30, 45, 60] as const).map((value) => (
+                    <Choice
+                      compact
                       key={value}
-                      type="button"
-                      aria-pressed={data.diet === value}
-                      className={choice(data.diet === value)}
+                      label={`${value} min`}
+                      selected={data.duration === value}
+                      onClick={() => update("duration", value)}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+            {step === 8 && (
+              <>
+                {(
+                  [
+                    ["age", "Age", "years"],
+                    ["heightCm", "Height", "cm"],
+                    ["weightKg", "Weight", "kg"],
+                  ] as const
+                ).map(([key, label, unit]) => (
+                  <label
+                    key={key}
+                    className="block rounded-2xl border border-border bg-surface p-4"
+                  >
+                    <span className="text-sm font-semibold">{label}</span>
+                    <div className="flex items-center gap-4">
+                      <input
+                        aria-label={label}
+                        inputMode={key === "age" ? "numeric" : "decimal"}
+                        type="number"
+                        step={key === "age" ? 1 : "0.1"}
+                        value={data[key]}
+                        onChange={(e) => update(key, e.target.value)}
+                        className="min-h-14 w-full bg-transparent text-3xl font-bold outline-none"
+                        placeholder="—"
+                      />
+                      <span className="text-sm text-primary-muted">{unit}</span>
+                    </div>
+                  </label>
+                ))}
+                <p className="text-xs text-primary-muted">
+                  Metric units · calendar: {data.timeZone}
+                </p>
+              </>
+            )}
+            {step === 9 && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  {Object.entries(dietLabels).map(([value, label]) => (
+                    <Choice
+                      compact
+                      key={value}
+                      label={label}
+                      selected={data.diet === value}
                       onClick={() =>
                         update("diet", value as Preferences["diet"])
                       }
-                    >
-                      {label}
-                    </button>
+                    />
                   ))}
                 </div>
-              </fieldset>
-              <label className="block text-sm font-medium">
-                Meals per day
-                <select
-                  className={field}
-                  value={data.meals}
-                  onChange={(e) =>
-                    update("meals", Number(e.target.value) as 3 | 4)
-                  }
-                >
-                  <option value={3}>3 meals</option>
-                  <option value={4}>3 meals + a snack</option>
-                </select>
-              </label>
-              <fieldset>
-                <legend className="mb-3 text-sm font-medium">
-                  Food allergies / exclusions
-                </legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {Object.entries(allergyLabels).map(([value, label]) => (
+                <label className="block py-3 text-sm font-semibold">
+                  Meals per day
+                  <select
+                    className={field}
+                    value={data.meals}
+                    onChange={(e) =>
+                      update("meals", Number(e.target.value) as 3 | 4)
+                    }
+                  >
+                    <option value={3}>3 meals</option>
+                    <option value={4}>3 meals + snack</option>
+                  </select>
+                </label>
+                <fieldset>
+                  <legend className="mb-3 text-sm font-semibold">
+                    Allergies & exclusions
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {Object.entries(allergyLabels).map(([value, label]) => (
+                      <Choice
+                        compact
+                        key={value}
+                        label={label}
+                        selected={data.allergies.includes(
+                          value as Preferences["allergies"][number],
+                        )}
+                        onClick={() =>
+                          toggle(
+                            "allergies",
+                            value as Preferences["allergies"][number],
+                          )
+                        }
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-primary-muted">
+                    {data.allergies.length
+                      ? `${data.allergies.length} exclusions selected.`
+                      : "No exclusions selected."}{" "}
+                    Check labels and cross-contact warnings. Other or severe
+                    allergies need a dietitian-reviewed menu.
+                  </p>
+                </fieldset>
+              </>
+            )}
+            {step === 10 && (
+              <>
+                <div className="brand-panel relative overflow-hidden rounded-3xl p-6">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#ff6376]">
+                    Your next chapter
+                  </p>
+                  <p className="mt-3 text-3xl font-extrabold">
+                    {goalLabels[data.goal]}.
+                  </p>
+                  <p className="mt-3 text-sm text-neutral-300">
+                    {data.trainingDays.length} days · {data.duration} min ·{" "}
+                    {focusLabels[data.focus || "full_body"]}
+                  </p>
+                </div>
+                <div className="divide-y divide-border rounded-2xl border border-border bg-surface px-5">
+                  {[
+                    ["Focus", focusLabels[data.focus || "full_body"], 1],
+                    ["Goal", goalLabels[data.goal], 2],
+                    ["Experience", data.experience, 3],
+                    [
+                      "Days",
+                      data.trainingDays
+                        .map((d) => weekdayNames[d].slice(0, 3))
+                        .join(", "),
+                      7,
+                    ],
+                    [
+                      "Measurements",
+                      `${data.age} years · ${data.heightCm} cm · ${data.weightKg} kg`,
+                      8,
+                    ],
+                    [
+                      "Food",
+                      `${dietLabels[data.diet]} · ${data.meals} meals`,
+                      9,
+                    ],
+                  ].map(([label, value, index]) => (
                     <button
+                      key={label}
                       type="button"
-                      key={value}
-                      aria-pressed={data.allergies.includes(
-                        value as Preferences["allergies"][number],
-                      )}
-                      className={choice(
-                        data.allergies.includes(
-                          value as Preferences["allergies"][number],
-                        ),
-                      )}
-                      onClick={() =>
-                        toggle(
-                          "allergies",
-                          value as Preferences["allergies"][number],
-                        )
-                      }
+                      onClick={() => move(Number(index))}
+                      className="flex min-h-16 w-full items-center justify-between gap-4 py-3 text-left text-sm"
                     >
-                      {label}
+                      <span className="text-primary-muted">{label}</span>
+                      <span className="max-w-[65%] text-right font-semibold">
+                        {value}
+                        <span className="ml-2 text-xs text-accent">Edit</span>
+                      </span>
                     </button>
                   ))}
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-primary-muted">
-                  None selected means no declared exclusions. Always check
-                  packaging and cross-contact warnings. Other/severe allergies
-                  require a dietitian-reviewed menu.
+                <p className="text-xs leading-relaxed text-primary-muted">
+                  Your plan uses defined training rules. Energy and portion
+                  needs are estimates, not measurements.{" "}
+                  {data.needsProfessionalGuidance
+                    ? "Automatic recommendations will remain paused."
+                    : "Start light and get help with unfamiliar movements."}
                 </p>
-              </fieldset>
-            </>
-          )}
-          {step === 4 && (
-            <>
-              <div className="divide-y divide-border rounded-2xl border border-border bg-surface px-5">
-                <Review label="Goal" value={goalLabels[data.goal]} />
-                <Review
-                  label="You"
-                  value={`${data.age} years · ${data.heightCm} cm · ${data.weightKg} kg`}
-                />
-                <Review
-                  label="Training"
-                  value={`${data.trainingDays.length} days · ${data.duration} min`}
-                />
-                <Review
-                  label="Days"
-                  value={[...data.trainingDays]
-                    .sort((a, b) => (a || 7) - (b || 7))
-                    .map((day) => weekdayNames[day].slice(0, 3))
-                    .join(", ")}
-                />
-                <Review
-                  label="Equipment"
-                  value={
-                    data.equipment
-                      .map((item) => equipmentLabels[item])
-                      .join(", ") || "Bodyweight"
-                  }
-                />
-                <Review
-                  label="Food"
-                  value={`${dietLabels[data.diet]} · ${data.meals} meals`}
-                />
-                <Review
-                  label="Exclusions"
-                  value={
-                    data.allergies
-                      .map((item) => allergyLabels[item])
-                      .join(", ") || "None declared"
-                  }
-                />
-                <Review label="Calendar timezone" value={data.timeZone} />
-              </div>
-              <p className="text-sm leading-relaxed text-primary-muted">
-                Your plan uses your preferences and a defined set of training
-                rules. Energy needs are estimates; food totals use measured
-                database records. Start light and ask a qualified trainer to
-                check unfamiliar movements.
-              </p>
-              {data.needsProfessionalGuidance && (
-                <p className="rounded-xl border border-border p-4 text-sm">
-                  Automatic recommendations are paused. Your account, workout
-                  log and calendar will still be available.
+              </>
+            )}
+          </div>
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[max(env(safe-area-inset-bottom),1rem)] pt-4">
+            <div className="mx-auto max-w-xl px-5">
+              {error && (
+                <p
+                  role="alert"
+                  className="mb-3 text-sm font-medium text-accent"
+                >
+                  {error}
                 </p>
               )}
-            </>
-          )}
-          {error && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-400 p-3 text-sm"
-            >
-              {error}
-            </p>
-          )}
-          <div className="flex gap-3 pt-3">
-            {step > 0 && (
               <button
-                type="button"
+                type="submit"
                 disabled={busy}
-                className={secondary}
-                onClick={() => {
-                  setStep(step - 1);
-                  setError("");
-                }}
+                className={primary + " w-full"}
               >
-                <ArrowLeft className="h-4 w-4" />
-                Back
+                {busy
+                  ? "Saving your plan…"
+                  : step === STEPS.length - 1
+                    ? "Build my plan"
+                    : "Continue"}
+                <ArrowRight size={18} />
               </button>
-            )}
-            <button className={primary + " flex-1"} disabled={busy}>
-              {busy
-                ? "Saving your plan…"
-                : step === 4
-                  ? "Create my plan"
-                  : "Continue"}
-              {!busy && <ArrowRight className="h-4 w-4" />}
-            </button>
+              {step !== 8 && step !== 4 && step !== 9 && step !== 10 && <button type="button" disabled={busy} onClick={() => { if (step === 0) update("sex", "skip"); if (step === 7 && (data.trainingDays.length < 2 || data.trainingDays.length > 5)) update("trainingDays", defaults.trainingDays); move(STEP_ORDER[stepIndex + 1]); }} className="mt-1 min-h-10 w-full text-xs font-semibold text-primary-muted">{step === 0 ? "Skip calorie estimate" : "Skip · keep current choice"}</button>}
+              <p className="mt-2 text-center text-[11px] text-primary-muted">
+                {step === STEPS.length - 1
+                  ? "Your previous workout history stays saved."
+                  : "Your choices stay saved while you complete setup."}
+              </p>
+            </div>
           </div>
         </form>
-      </div>
+      </main>
     </div>
   );
 }
-function Review({ label, value }: { label: string; value: string }) {
+function Choice({
+  label,
+  description,
+  selected,
+  onClick,
+  compact = false,
+}: {
+  label: string;
+  description?: string;
+  selected: boolean;
+  onClick: () => void;
+  compact?: boolean;
+}) {
+  const Icon = /weight/i.test(label) ? Flame : /muscle|strong|barbell|dumbbell/i.test(label) ? Dumbbell : /active|restrictions|guidance/i.test(label) ? Heart : /veget|vegan|egg/i.test(label) ? Leaf : /cm|kg|body/i.test(label) ? Ruler : /min|day/i.test(label) ? CalendarDays : Target;
   return (
-    <div className="flex justify-between gap-6 py-4 text-sm">
-      <span className="shrink-0 text-primary-muted">{label}</span>
-      <span className="text-right font-medium">{value}</span>
-    </div>
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={`flex w-full items-center justify-between gap-3 rounded-2xl border text-left transition-colors ${compact ? "min-h-14 px-3 py-3" : "min-h-20 p-5"} ${selected ? "border-[#d91f35] bg-accent-muted text-primary shadow-[inset_3px_0_0_#d91f35]" : "border-border bg-surface"}`}
+    >
+      <span className="flex items-center gap-3">
+        <span className={`flex shrink-0 items-center justify-center rounded-xl ${compact ? "h-8 w-8" : "h-11 w-11"} ${selected ? "bg-accent text-white" : "bg-surface-elevated text-primary-muted"}`}><Icon size={compact ? 16 : 21} aria-hidden="true" /></span>
+        <span>
+        <span className={`block font-bold ${compact ? "text-xs" : "text-sm"}`}>
+          {label}
+        </span>
+        {description && (
+          <span className="mt-1.5 block text-xs leading-relaxed text-primary-muted">
+            {description}
+          </span>
+        )}
+        </span>
+      </span>
+      <span
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-[#d91f35] bg-[#d91f35] text-white" : "border-border"}`}
+      >
+        {selected && <Check size={12} />}
+      </span>
+    </button>
   );
 }

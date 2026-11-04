@@ -12,7 +12,30 @@ export const equipmentLabels = {
   barbell: "Barbell + rack",
   cable: "Cable machines",
   leg_press: "Leg press",
+  machine: "Weight machines",
+  bands: "Resistance bands",
+  pullup_bar: "Pull-up bar",
+  kettlebell: "Kettlebell",
+  ez_bar: "EZ curl bar",
+  exercise_ball: "Exercise ball",
+  medicine_ball: "Medicine ball",
+  foam_roller: "Foam roller",
+  other: "Special equipment",
 } as const;
+export const focusLabels = {
+  full_body: "Full body",
+  chest: "Chest",
+  back: "Back",
+  shoulders: "Shoulders",
+  arms: "Arms",
+  legs: "Legs",
+  glutes: "Glutes",
+  core: "Core",
+} as const;
+export const equipmentKeys = Object.keys(equipmentLabels) as [
+  keyof typeof equipmentLabels,
+  ...(keyof typeof equipmentLabels)[],
+];
 export const dietLabels = {
   vegetarian: "Vegetarian",
   eggetarian: "Vegetarian + eggs",
@@ -44,9 +67,25 @@ export const preferencesSchema = z
     weightKg: z.number().min(40).max(220),
     sex: z.enum(["male", "female", "skip"]),
     experience: z.enum(["beginner", "intermediate", "advanced"]),
+    focus: z
+      .enum([
+        "full_body",
+        "chest",
+        "back",
+        "shoulders",
+        "arms",
+        "legs",
+        "glutes",
+        "core",
+      ])
+      .optional(),
     equipment: z
-      .array(z.enum(["dumbbells", "bench", "barbell", "cable", "leg_press"]))
-      .max(5),
+      .array(z.enum(equipmentKeys))
+      .max(14)
+      .refine(
+        (items) => new Set(items).size === items.length,
+        "Choose different equipment",
+      ),
     trainingDays: z
       .array(z.number().int().min(0).max(6))
       .min(2)
@@ -80,7 +119,11 @@ export interface TrainingExercise {
   muscle: string;
   equipment: (keyof typeof equipmentLabels)[];
   pattern: "squat" | "hinge" | "push" | "pull" | "shoulders" | "arms" | "core";
-  level: "beginner" | "intermediate";
+  level: "beginner" | "intermediate" | "advanced";
+  primaryMuscles?: string[];
+  secondaryMuscles?: string[];
+  category?: string;
+  equipmentNote?: string;
   measure: "reps" | "seconds";
   images: [string, string];
   steps: string[];
@@ -128,6 +171,14 @@ export interface MealDay {
   meals: Meal[];
   totals: Nutrients;
 }
+export const mealEditSchema = z.object({
+  date: z.iso.date(),
+  mealIndex: z.number().int().min(0).max(5),
+  ingredientIndex: z.number().int().min(0).max(19),
+  foodId: z.string().min(1).max(80),
+  grams: z.number().min(1).max(1000),
+}).strict();
+export type MealEdit = z.infer<typeof mealEditSchema>;
 export interface Program {
   version: 1;
   preferences: Preferences;
@@ -142,6 +193,7 @@ export interface Program {
     days: MealDay[];
     notes: string[];
     unavailable: string | null;
+    edits?: MealEdit[];
   };
 }
 export interface ProgramRecord {

@@ -6,9 +6,12 @@
 # Testing
 /coverage
 scratch/
+/artifacts/
 
 # Next.js build output
 /.next/
+/.next-dev/
+/.next-qa/
 /out/
 .vercel
 
@@ -26,12 +29,19 @@ scratch/
 .env.development.local
 .env.test.local
 .env.production.local
+# Keep all environment exports/backups private except the checked-in templates.
+.env*
+!.env.example
+!.env.local.template
 
 # Credentials & Private Keys
 *.pem
 *.key
 *.cert
 *.pfx
+*.jks
+*.keystore
+android/signing.properties
 *credentials*.json
 service-account*.json
 

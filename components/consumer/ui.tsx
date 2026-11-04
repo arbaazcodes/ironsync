@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 export const field =
   "mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-accent";
 export const primary =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-background disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#d91f35] px-5 py-3.5 text-sm font-semibold text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
 export const secondary =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 export function PageHeading({
@@ -17,12 +17,12 @@ export function PageHeading({
   action?: ReactNode;
 }) {
   return (
-    <header className="mb-7 flex items-start justify-between gap-4">
-      <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary-muted">
+    <header className="mb-6 flex flex-col items-start justify-between gap-3 border-b border-border pb-6 sm:flex-row sm:gap-4">
+      <div className="min-w-0">
+        <p className="eyebrow mb-2">
           {eyebrow}
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="text-[30px] font-bold leading-tight tracking-tight sm:text-4xl">
           {title}
         </h1>
       </div>
@@ -40,7 +40,7 @@ export function Panel({
   return (
     <section
       className={
-        "rounded-2xl border border-border bg-surface p-5 sm:p-6 " + className
+        "app-panel p-5 sm:p-6 " + className
       }
     >
       {children}

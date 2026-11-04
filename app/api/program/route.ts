@@ -3,7 +3,8 @@ import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSameOrigin, readLimitedJson } from "@/lib/security/request";
 import { preferencesSchema } from "@/lib/program/types";
-import { parseProgram } from "@/lib/program/validate";
+import { readProgramHistory } from "@/lib/program/server-history";
+import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { generateProgram } from "@/lib/program/generate";
 import type { Json } from "@/lib/types/database.types";
 export const dynamic = "force-dynamic";
@@ -26,28 +27,20 @@ export async function GET() {
     const auth = await identity();
     if (!auth) return json({ error: "Sign in to see your plan." }, 401);
     const [plans, days] = await Promise.all([
-      auth.client
-        .from("training_programs")
-        .select("*")
-        .eq("user_id", auth.user.id)
-        .order("revision", { ascending: false }),
+      readProgramHistory(auth.client, auth.user.id),
       auth.client
         .from("training_day_overrides")
         .select("day,status")
         .eq("user_id", auth.user.id),
     ]);
-    if (plans.error || days.error)
+    if (days.error)
       return json(
         { error: "Your plan could not be loaded. Please retry." },
         503,
       );
     return json({
-      programs: (plans.data || []).map((row) => ({
-        id: row.id,
-        program: parseProgram(row.snapshot),
-        createdAt: row.created_at,
-      })),
-      revision: plans.data?.[0]?.revision || 0,
+      programs: plans.programs,
+      revision: plans.revision,
       overrides: Object.fromEntries(
         (days.data || []).map((row) => [row.day, row.status]),
       ),
@@ -82,6 +75,8 @@ export async function POST(request: Request) {
         },
         400,
       );
+    const quota = await consumeRateLimit("program-save", auth.user.id, 12, 60);
+    if (!quota.allowed) return json({ error: "Please wait a minute before saving another plan." }, 429);
     const latest = await auth.client
       .from("training_programs")
       .select("revision")

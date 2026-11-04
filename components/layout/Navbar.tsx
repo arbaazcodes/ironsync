@@ -80,8 +80,8 @@ export function Navbar() {
 
   const navLinks = [
     { label: "Exercises", href: "/exercises" },
-    { label: "How it works", href: "/#how-it-works" },
-    { label: "Get started", href: "/#personalization" },
+    { label: "Your training", href: "/dashboard" },
+    { label: "Get started", href: "/auth?mode=signup" },
   ];
 
   return (

@@ -40,26 +40,26 @@ export function Footer() {
               <li><Link href="/exercises" className="hover:text-primary transition-colors">Exercise library</Link></li>
               <li>
                 <Link
-                  href="/#how-it-works"
+                  href="/dashboard"
                   className="hover:text-primary transition-colors"
                 >
-                  How It Works
+                  Your training
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/#features"
+                  href="/dashboard/coach"
                   className="hover:text-primary transition-colors"
                 >
-                  Workout tools
+                  Trainer chat
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/#personalization"
+                  href="/auth?mode=signup"
                   className="hover:text-primary transition-colors"
                 >
-                  Ways to get started
+                  Get started
                 </Link>
               </li>
               <li>

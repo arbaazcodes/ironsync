@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { Activity, Dumbbell, History, LayoutDashboard, UserRound, type LucideIcon } from "lucide-react";
 import { IS } from "@/components/mobile/tokens";
 
 export type TabId = "dashboard" | "library" | "ai" | "analytics" | "profile";
@@ -11,12 +12,12 @@ interface TabBarProps {
   onChange: (tab: TabId) => void;
 }
 
-const TABS: { id: TabId; label: string; icon: string }[] = [
-  { id: "dashboard", label: "Plan", icon: "space_dashboard" },
-  { id: "library", label: "Exercises", icon: "fitness_center" },
-  { id: "ai", label: "Muscle Sync", icon: "vital_signs" },
-  { id: "analytics", label: "History", icon: "history" },
-  { id: "profile", label: "Profile", icon: "person" },
+const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
+  { id: "dashboard", label: "Plan", icon: LayoutDashboard },
+  { id: "library", label: "Exercises", icon: Dumbbell },
+  { id: "ai", label: "Muscle Sync", icon: Activity },
+  { id: "analytics", label: "History", icon: History },
+  { id: "profile", label: "Profile", icon: UserRound },
 ];
 
 export function TabBar({ activeTab, onChange }: TabBarProps) {
@@ -40,11 +41,12 @@ export function TabBar({ activeTab, onChange }: TabBarProps) {
         height: "calc(64px + env(safe-area-inset-bottom, 0px))",
       }}
     >
-      {TABS.map(({ id, label, icon }) => {
+      {TABS.map(({ id, label, icon: Icon }) => {
         const isActive = activeTab === id;
         return (
           <motion.button
             key={id}
+            aria-current={isActive ? "page" : undefined}
             whileTap={{ scale: 0.92 }}
             onClick={() => onChange(id)}
             style={{
@@ -82,17 +84,16 @@ export function TabBar({ activeTab, onChange }: TabBarProps) {
 
             {/* Icon */}
             <motion.span
-              className="material-symbols-outlined select-none"
+              className="select-none"
+              aria-hidden="true"
               style={{
-                fontSize: 22,
-                fontVariationSettings: isActive ? "'FILL' 1, 'wght' 600" : "'FILL' 0, 'wght' 400",
                 filter: isActive ? "drop-shadow(0 0 8px rgba(255, 61, 65, 0.5))" : "none",
-                transition: "filter 0.2s ease, font-variation-settings 0.2s ease",
+                transition: "filter 0.2s ease",
               }}
               animate={{ scale: isActive ? 1.08 : 1, y: isActive ? -1 : 0 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
-              {icon}
+              <Icon size={22} strokeWidth={isActive ? 2.5 : 2} />
             </motion.span>
 
             {/* Monospaced Technical Label */}

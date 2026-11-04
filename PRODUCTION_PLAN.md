@@ -1,5 +1,9 @@
 # IronSync: public workout app production plan
 
+> **Implementation update — 26 October 2026:** The [current implementation and workflow report](docs/TRAINER-IMPLEMENTATION-2026-10-26.md) covers the guided trainer, black/red/white redesign, static image library, body-part workouts and simplified onboarding. It distinguishes completed implementation from remaining public-release gates.
+
+> **Updated product direction — 26 October 2026:** The owner supplied a trainer-app recording and requested the same guided exercise experience. Use the [guided trainer rebuild plan](docs/TRAINER-APP-REBUILD-PLAN-2026-10-26.md) and [reference-video analysis](docs/REFERENCE-VIDEO-ANALYSIS-2026-10-26.md) for new development. This earlier document remains historical research; its original code findings are not the current implementation status.
+
 **Completed:** 23 October 2026 · **Research and checks:** 22–23 October 2026 · **Direction confirmed by owner:** public workout and exercise app · **Baseline commit:** ec874eb
 
 **Recommendation:** Launch a mobile-friendly public exercise library and workout tracker for beginner and intermediate adult lifters. The core promise is: **“Know what to do, adapt it to your equipment, and keep every set.”** Keep the existing Next.js and Supabase foundation. First make discovery, onboarding, logging, and progress trustworthy; introduce advanced coaching after the training data is reliable.

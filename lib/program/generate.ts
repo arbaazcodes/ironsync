@@ -1,43 +1,18 @@
 import { FOODS, foodById } from "./foods";
+import { mealTotals, dailyTotals } from "./nutrition-totals";
 import { TRAINING_EXERCISES, trainingExercise } from "./exercises";
+import { focusExercises } from "@/lib/trainer/routines";
 import {
   dateInZone,
   preferencesSchema,
   type Meal,
-  type Nutrients,
   type Preferences,
   type Program,
   type ProgramDay,
   type Prescription,
 } from "./types";
 
-const round = (value: number) => Math.round(value * 10) / 10;
-export function mealTotals(ingredients: Meal["ingredients"]): Nutrients {
-  const total = { calories: 0, protein: 0, carbs: 0, fat: 0 };
-  for (const item of ingredients) {
-    const food = foodById(item.foodId);
-    if (!food) throw new Error("Unknown food in meal");
-    for (const key of Object.keys(total) as (keyof Nutrients)[])
-      total[key] += (food.per100g[key] * item.grams) / 100;
-  }
-  return {
-    calories: Math.round(total.calories),
-    protein: round(total.protein),
-    carbs: round(total.carbs),
-    fat: round(total.fat),
-  };
-}
-export function dailyTotals(meals: Meal[]): Nutrients {
-  return meals.reduce(
-    (sum, meal) => ({
-      calories: sum.calories + meal.totals.calories,
-      protein: round(sum.protein + meal.totals.protein),
-      carbs: round(sum.carbs + meal.totals.carbs),
-      fat: round(sum.fat + meal.totals.fat),
-    }),
-    { calories: 0, protein: 0, carbs: 0, fat: 0 },
-  );
-}
+export { mealTotals, dailyTotals } from "./nutrition-totals";
 
 function nutrition(p: Preferences): Program["nutrition"] {
   const notes = [
@@ -283,7 +258,7 @@ export function generateProgram(input: Preferences, now = new Date()): Program {
   const rationale = [
     `${beginner ? "Start with controlled repetitions and light loads" : "Choose loads that leave around two good repetitions in reserve"}. Increase gradually when every set feels controlled.`,
     `${p.duration}-minute sessions include a 5-minute warm-up. The suggested duration is approximate; take extra rest when needed.`,
-    "The plan uses your goal, experience, available equipment and chosen days. It is a starting routine, not a trainer's individual assessment.",
+    "The plan uses your goal, focus area, experience, available equipment and chosen days. It is a starting routine, not a trainer's individual assessment.",
   ];
   if (!row)
     rationale.push(
@@ -338,9 +313,21 @@ export function generateProgram(input: Preferences, now = new Date()): Program {
               arm,
               shoulder,
             ];
-    const unique = Array.from(
+    const focus = focusExercises(p.focus, p.equipment, p.experience);
+    const base = Array.from(
       new Set(ids.filter((id): id is string => Boolean(id))),
     );
+    // Keep the main squat/push/pull patterns; add focus variety without turning
+    // a beginner's entire week into repeated training of one small muscle.
+    const unique = focus.length
+      ? [
+          ...new Set([
+            ...base.slice(0, 3),
+            focus[index % focus.length].id,
+            ...base.slice(3),
+          ]),
+        ]
+      : base;
     return {
       weekday,
       title:

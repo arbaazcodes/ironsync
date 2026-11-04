@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSameOrigin, readLimitedJson } from "@/lib/security/request";
-import { parseProgram } from "@/lib/program/validate";
+import { readProgramHistory } from "@/lib/program/server-history";
+import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { dateInZone, weekdayOf } from "@/lib/program/types";
 const json = (data: unknown, status = 200) =>
   NextResponse.json(data, {
@@ -28,14 +29,10 @@ export async function PUT(request: Request) {
     );
     if (!parsed.success)
       return json({ error: "Choose a valid date and status." }, 400);
-    const { data, error: queryError } = await client
-      .from("training_programs")
-      .select("snapshot,created_at")
-      .eq("user_id", user.id)
-      .order("revision", { ascending: false });
-    if (queryError)
-      return json({ error: "Could not load your schedule." }, 503);
-    const programs = (data || []).map((row) => parseProgram(row.snapshot));
+    const quota = await consumeRateLimit("calendar-save", user.id, 30, 60);
+    if (!quota.allowed) return json({ error: "Please wait a minute before changing another day." }, 429);
+    const history = await readProgramHistory(client, user.id);
+    const programs = history.programs.map(record => record.program);
     const program = programs.find((p) => p.startsOn <= parsed.data.day);
     const current = programs[0];
     if (

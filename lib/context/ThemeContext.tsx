@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
+import { storedTheme, type Theme } from "@/lib/theme";
 
 interface ThemeContextType {
   theme: Theme;
@@ -15,22 +15,24 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // Default to light mode (pure white background) as requested
   const [theme, setThemeState] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const storedTheme = (localStorage.getItem("ironsync-theme") || localStorage.getItem("ironsync_theme")) as Theme | null;
-    if (storedTheme === "dark" || storedTheme === "light") {
-      setThemeState(storedTheme);
-      applyTheme(storedTheme);
-    } else {
-      // Default to light mode
-      applyTheme("light");
-    }
+    const sync = () => {
+      const saved = storedTheme(window.localStorage);
+      setThemeState(saved);
+      applyTheme(saved);
+    };
+    try { sync(); } catch { applyTheme("light"); }
+    const changed = (event: StorageEvent) => {
+      if (event.key === "ironsync-theme" || event.key === null) sync();
+    };
+    window.addEventListener("storage", changed);
+    return () => window.removeEventListener("storage", changed);
   }, []);
 
   const applyTheme = (targetTheme: Theme) => {
     const root = document.documentElement;
+    root.style.colorScheme = targetTheme;
     if (targetTheme === "dark") {
       root.classList.add("dark");
       root.classList.remove("light");
@@ -51,7 +53,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
-    localStorage.setItem("ironsync-theme", newTheme);
+    try { localStorage.setItem("ironsync-theme", newTheme); } catch { /* Theme still works without storage. */ }
     applyTheme(newTheme);
   };
 

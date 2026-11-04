@@ -5,6 +5,7 @@ import { SiteLayout } from "@/components/layout/SiteLayout";
 import { AuthProvider } from "@/lib/context/AuthContext";
 import { ThemeProvider } from "@/lib/context/ThemeContext";
 import { ProgramProvider } from "@/components/consumer/ProgramProvider";
+import { themeBootstrap } from "@/lib/theme";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -73,18 +74,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} light`}>
+    // Capacitor injects safe-area CSS variables before React hydrates the root.
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrainsMono.variable} light`}
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+    >
       <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body className="font-sans antialiased bg-background text-primary min-h-screen flex flex-col selection:bg-accent/30 selection:text-white relative">
         <ThemeProvider>
           <CapacitorProvider>
             <AuthProvider>
-              <ProgramProvider><SiteLayout>{children}</SiteLayout></ProgramProvider>
+              <ProgramProvider>
+                <SiteLayout>{children}</SiteLayout>
+              </ProgramProvider>
             </AuthProvider>
           </CapacitorProvider>
         </ThemeProvider>

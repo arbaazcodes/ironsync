@@ -1,30 +1,78 @@
 apply plugin: 'com.android.application'
 
+// Secrets stay outside version control. CI may supply an absolute properties path.
+def signingProperties = new Properties()
+def signingPath = System.getenv('IRONSYNC_SIGNING_PROPERTIES')
+def localSigning = rootProject.file('signing.properties')
+def userSigning = System.getenv('LOCALAPPDATA') ? new File(System.getenv('LOCALAPPDATA'), 'IronSync/signing/signing.properties') : localSigning
+def signingFile = signingPath ? file(signingPath) : (localSigning.exists() ? localSigning : userSigning)
+if (signingFile.exists()) {
+    signingFile.withInputStream { signingProperties.load(it) }
+}
+def hasReleaseSigning = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].every {
+    signingProperties.getProperty(it)?.trim()
+}
+
 android {
     namespace = "com.ironsync.app"
+    testBuildType project.findProperty('androidTestBuildType') ?: 'debug'
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.ironsync.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1.0"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        versionCode 4
+        versionName "1.1.2"
+        testInstrumentationRunner project.findProperty('androidTestBuildType') == 'release' ?
+            'com.ironsync.app.ReleaseSmokeRunner' : 'androidx.test.runner.AndroidJUnitRunner'
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(signingProperties['storeFile'])
+                storePassword signingProperties['storePassword']
+                keyAlias signingProperties['keyAlias']
+                keyPassword signingProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
+        debug {
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
+        }
         release {
-            minifyEnabled false
+            if (hasReleaseSigning) signingConfig signingConfigs.release
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            testProguardFiles 'proguard-android-test.pro'
         }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_21
         targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+// Never silently ship a debug-signed or unsigned artifact as a release.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.project == project && it.name in ['packageRelease', 'signReleaseBundle'] }) {
+        def capacitorConfig = file('src/main/assets/capacitor.config.json')
+        if (!capacitorConfig.exists()) throw new GradleException('Run npx cap sync android before building release.')
+        def parsed = new groovy.json.JsonSlurper().parse(capacitorConfig)
+        if (parsed.server?.url != 'https://www.ironsync.online/mobile' || parsed.server?.cleartext != false) {
+            throw new GradleException('Release requires the production HTTPS server. Clear IRONSYNC_DEV_SERVER_URL and sync again.')
+        }
+    }
+    if (graph.allTasks.any { it.project == project && it.name in ['packageRelease', 'signReleaseBundle'] } && !hasReleaseSigning) {
+        throw new GradleException('Release signing missing. Configure android/signing.properties or IRONSYNC_SIGNING_PROPERTIES; see docs/ANDROID-RELEASE.md.')
     }
 }
 

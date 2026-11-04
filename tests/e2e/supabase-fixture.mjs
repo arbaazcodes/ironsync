@@ -23,7 +23,7 @@ function fromRequest(req) {
   try { const id = JSON.parse(Buffer.from((req.headers.authorization || "").split(".")[1], "base64url").toString()).sub; return users.find(u => u.id === id); } catch { return null; }
 }
 http.createServer(async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "http://localhost:3100");
+  res.setHeader("Access-Control-Allow-Origin", ["http://localhost:3100", "http://localhost:3101"].includes(req.headers.origin) ? req.headers.origin : "http://localhost:3100");
   res.setHeader("Access-Control-Allow-Headers", "authorization, apikey, content-type, x-client-info, x-supabase-api-version, prefer, accept, accept-profile, content-profile");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
   res.setHeader("Content-Type", "application/json");
@@ -33,6 +33,11 @@ http.createServer(async (req, res) => {
   let body = {};
   try { let raw = ""; for await (const chunk of req) raw += chunk; if (raw) body = JSON.parse(raw); } catch { send({ error: "Invalid body" }, 400); return; }
   if (url.pathname === "/health") { send({ ok: true }); return; }
+  if (url.pathname === "/rest/v1/rpc/consume_request_limit" && req.headers.authorization === "Bearer fixture-service") {
+    try { const result = await db.query("select * from public.consume_request_limit($1,$2,$3)", [body.p_key,body.p_limit,body.p_window_seconds]); send(result.rows); }
+    catch { send({ message: "Rate limit fixture failed" }, 503); }
+    return;
+  }
   if (url.pathname === "/auth/v1/token") {
     const user = users.find(u => u.email === body.email || body.refresh_token === u.id);
     if (!user || (body.password && body.password !== "test-password-123")) { send({ message: "Invalid login credentials", code: "invalid_credentials" }, 400); return; }
@@ -56,10 +61,16 @@ http.createServer(async (req, res) => {
       for (const field of ["id","user_id","revision","status","day"]) {
         const value = url.searchParams.get(field);
         if (value?.startsWith("eq.")) { values.push(value.slice(3)); filters.push(field + " = $" + values.length); }
+        if (field === "revision" && value?.startsWith("lt.")) { values.push(value.slice(3)); filters.push("revision < $" + values.length); }
+        if (field === "id" && value?.startsWith("in.(") && value.endsWith(")")) { values.push(value.slice(4,-1).split(",").map(v => v.replaceAll('"',''))); filters.push("id = any($" + values.length + "::uuid[])"); }
       }
       for (const value of url.searchParams.getAll("started_at")) { if (value.startsWith("gte.") || value.startsWith("lt.")) { values.push(value.slice(value.indexOf(".")+1)); filters.push("started_at " + (value.startsWith("gte.") ? ">=" : "<") + " $" + values.length); } }
       const where = filters.length ? " where " + filters.join(" and ") : "";
-      if (req.method === "GET") return (await tx.query("select * from " + table + where + (table === "workout_sessions" ? " order by started_at desc" : table === "training_programs" ? " order by revision desc" : "") + " limit " + Math.min(1000, Number(url.searchParams.get("limit")) || 1000), values)).rows;
+      if (req.method === "GET") {
+        const projection = table === "training_programs" && url.searchParams.get("select") === "id,revision,plan_created_at:snapshot->>createdAt"
+          ? "id, revision, snapshot->>'createdAt' as plan_created_at" : "*";
+        return (await tx.query("select " + projection + " from " + table + where + (table === "workout_sessions" ? " order by started_at desc" : table === "training_programs" ? " order by revision desc" : "") + " limit " + Math.min(1000, Number(url.searchParams.get("limit")) || 1000), values)).rows;
+      }
       const allowed = table === "training_programs" ? ["id","user_id","revision","snapshot","created_at"] : table === "training_day_overrides" ? ["user_id","day","status","updated_at"] : ["id","user_id","status","snapshot","revision","last_mutation_id","started_at","completed_at","updated_at"];
       const fields = allowed.filter(field => Object.hasOwn(body, field));
       if (req.method === "POST") return (await tx.query("insert into " + table + " (" + fields.join(",") + ") values (" + fields.map((_,i) => "$"+(i+1)).join(",") + ")" + (table === "training_day_overrides" ? " on conflict (user_id,day) do update set status=excluded.status,updated_at=excluded.updated_at" : "") + " returning *", fields.map(f => f === "snapshot" ? JSON.stringify(body[f]) : body[f]))).rows;

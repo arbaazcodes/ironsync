@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/context/AuthContext";
 import { getSupabase } from "@/lib/supabase/client";
 import { getAuthCallbackUrl } from "@/lib/config/site";
 import { safeRedirectPath } from "@/lib/auth/redirect";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 
 export function AuthCard({
   initialMode = "signup",
@@ -13,18 +14,25 @@ export function AuthCard({
   callbackError = false,
   headingLevel = 1,
 }: {
-  initialMode?: "signup" | "signin";
+  initialMode?: "signup" | "signin" | "reset";
   next?: string;
   callbackError?: boolean;
   headingLevel?: 1 | 2;
 }) {
   const router = useRouter();
-  const { user, isLoading, isConfigured, signUpWithEmail, signInWithEmail } =
-    useAuth();
+  const {
+    user,
+    isLoading,
+    isConfigured,
+    initializationError,
+    signUpWithEmail,
+    signInWithEmail,
+  } = useAuth();
   const [mode, setMode] = useState<"signup" | "signin" | "reset">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
     callbackError
@@ -34,11 +42,11 @@ export function AuthCard({
   const [message, setMessage] = useState("");
   const destination = safeRedirectPath(next);
   useEffect(() => {
-    if (!isLoading && user) {
+    if (!isLoading && user && mode !== "reset") {
       router.replace(destination);
       router.refresh();
     }
-  }, [user, isLoading, destination, router]);
+  }, [user, isLoading, destination, router, mode]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -108,23 +116,36 @@ export function AuthCard({
   const input =
     "w-full rounded-xl border border-border bg-background p-3 text-primary";
   return (
-    <section className="rounded-2xl border border-border bg-surface p-6 space-y-5">
+    <section className="rounded-3xl border border-border bg-surface p-5 space-y-5 sm:p-7">
+      {mode !== "reset" && <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-elevated p-1" aria-label="Account options">
+        {(["signin", "signup"] as const).map(option => <button key={option} type="button" disabled={busy || isLoading} aria-label={option === "signin" ? "Choose sign in" : "Choose create account"} aria-pressed={mode === option} onClick={() => { setMode(option); setError(""); setMessage(""); setShowPassword(false); }} className={`min-h-11 rounded-lg text-sm font-bold ${mode === option ? "bg-primary text-background shadow-sm" : "text-primary-muted"}`}>{option === "signin" ? "Sign in" : "Join IronSync"}</button>)}
+      </div>}
       <div>
         <Heading className="text-2xl font-bold">
           {mode === "signup"
-            ? "Create your IronSync account"
+            ? "Let’s get you started"
             : mode === "reset"
               ? "Reset your password"
               : "Welcome back"}
         </Heading>
-        <p className="mt-2 text-sm text-primary-muted">
-          Plan your training and keep every completed set.
-        </p>
       </div>
       {!isConfigured && (
         <p role="alert">
           Account service is unavailable. Please try again later.
         </p>
+      )}
+      {initializationError && (
+        <div className="rounded-xl border border-border p-4">
+          <p role="alert" className="text-sm">
+            {initializationError}
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-2 min-h-11 text-sm font-bold text-accent"
+          >
+            Reload securely
+          </button>
+        </div>
       )}
       <form onSubmit={submit} className="space-y-4">
         {mode === "signup" && (
@@ -157,12 +178,12 @@ export function AuthCard({
         {mode !== "reset" && (
           <label className="block">
             Password
-            <input
+            <div className="relative"><input
               disabled={busy || isLoading}
               aria-label="Password"
               aria-describedby={mode === "signup" ? "password-help" : undefined}
-              className={input}
-              type="password"
+              className={input + " pr-12"}
+              type={showPassword ? "text" : "password"}
               autoComplete={
                 mode === "signup" ? "new-password" : "current-password"
               }
@@ -171,7 +192,7 @@ export function AuthCard({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-            />
+            /><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)} className="absolute right-1 top-0 flex h-12 w-11 items-center justify-center text-primary-muted">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
             {mode === "signup" && (
               <span id="password-help" className="text-xs text-primary-muted">
                 Use at least 12 characters.
@@ -191,7 +212,7 @@ export function AuthCard({
         )}
         <button
           disabled={busy || isLoading || !isConfigured}
-          className="w-full rounded-xl bg-accent p-3 font-bold text-white disabled:opacity-50"
+          className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-[#d91f35] p-3 font-bold text-white disabled:opacity-50"
         >
           {busy
             ? "Please wait…"
@@ -200,21 +221,20 @@ export function AuthCard({
               : mode === "reset"
                 ? "Send reset link"
                 : "Sign in"}
+          {!busy && <ArrowRight size={18} aria-hidden="true" />}
         </button>
       </form>
       <div className="flex flex-wrap gap-4 text-sm">
-        <button
+        {mode === "reset" && <button
           disabled={busy || isLoading}
           onClick={() => {
-            setMode(mode === "signin" ? "signup" : "signin");
+            setMode("signin");
             setError("");
             setMessage("");
           }}
         >
-          {mode === "signin"
-            ? "Create an account"
-            : "Already have an account? Sign in"}
-        </button>
+          Back to sign in
+        </button>}
         {mode === "signin" && (
           <button
             disabled={busy || isLoading}
@@ -227,11 +247,11 @@ export function AuthCard({
             Forgot password?
           </button>
         )}
-        <button disabled={busy || isLoading || !isConfigured} onClick={resend}>
+        {message && mode === "signup" && <button disabled={busy || isLoading || !isConfigured} onClick={resend}>
           Resend confirmation
-        </button>
+        </button>}
       </div>
-      <p className="text-xs text-primary-muted">
+      {mode === "signup" && <p className="text-xs text-primary-muted">
         By creating an account you agree to the{" "}
         <Link href="/terms" className="underline">
           terms
@@ -241,7 +261,7 @@ export function AuthCard({
           privacy policy
         </Link>
         .
-      </p>
+      </p>}
     </section>
   );
 }

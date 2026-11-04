@@ -1,4 +1,6 @@
 import type { TrainingExercise } from "./types";
+import catalog from "./exercise-catalog.json";
+import metadata from "./curated-exercise-metadata.json";
 type Entry = Omit<TrainingExercise, "images" | "measure" | "level"> &
   Partial<Pick<TrainingExercise, "measure" | "level">>;
 const entry = (e: Entry): TrainingExercise => ({
@@ -12,7 +14,47 @@ const entry = (e: Entry): TrainingExercise => ({
 });
 // Exact movement photos from free-exercise-db. Provenance and license: public/training/ATTRIBUTION.md.
 // Short instructions are written for this app; source photos do not constitute trainer approval.
-export const TRAINING_EXERCISES: TrainingExercise[] = [
+const CURATED_EXERCISES: TrainingExercise[] = [
+  {
+    id: "arm-circles",
+    name: "Arm circles",
+    muscle: "Shoulders",
+    equipment: [],
+    pattern: "shoulders",
+    level: "beginner",
+    measure: "seconds",
+    images: [
+      "/trainer/movements/arm-circles/poster.webp",
+      "/trainer/movements/arm-circles/poster.webp",
+    ],
+    sourceId: "ironsync-original",
+    steps: [
+      "Stand comfortably with your arms out to the sides.",
+      "Make small, slow circles through a comfortable range.",
+      "Change direction halfway through. Keep breathing and relax your neck.",
+    ],
+    cue: "Keep circles small. Stop if your shoulders hurt.",
+  },
+  {
+    id: "recovery-breathing",
+    name: "Recovery breathing",
+    muscle: "Recovery",
+    equipment: [],
+    pattern: "core",
+    level: "beginner",
+    measure: "seconds",
+    images: [
+      "/trainer/movements/recovery-breathing/poster.webp",
+      "/trainer/movements/recovery-breathing/poster.webp",
+    ],
+    sourceId: "ironsync-original",
+    steps: [
+      "Stand or sit in a comfortable position.",
+      "Let your shoulders relax and breathe at your normal pace.",
+      "Take a moment to recover before leaving your session.",
+    ],
+    cue: "Breathe comfortably; you do not need to hold your breath.",
+  },
   entry({
     id: "bodyweight-squat",
     name: "Bodyweight squat",
@@ -277,6 +319,24 @@ export const TRAINING_EXERCISES: TrainingExercise[] = [
     cue: "Keep your trunk still and avoid using body weight to push.",
   }),
 ];
+export const TRAINING_EXERCISES: TrainingExercise[] = [
+  ...CURATED_EXERCISES.map((e) => ({
+    ...e,
+    ...(metadata[e.sourceId as keyof typeof metadata] || {}),
+  })),
+  ...(catalog as TrainingExercise[]),
+];
+const byId = new Map(
+  TRAINING_EXERCISES.map((exercise) => [exercise.id, exercise]),
+);
+const bySource = new Map(
+  TRAINING_EXERCISES.filter((e) => e.sourceId !== "ironsync-original").map(
+    (exercise) => [exercise.sourceId, exercise],
+  ),
+);
 export function trainingExercise(id: string) {
-  return TRAINING_EXERCISES.find((e) => e.id === id);
+  return byId.get(id);
+}
+export function exerciseFromSource(sourceId: string) {
+  return bySource.get(sourceId);
 }

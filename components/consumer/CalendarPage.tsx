@@ -20,6 +20,7 @@ import {
 import { PageHeading, Panel, primary, secondary } from "./ui";
 const labels: Record<DayState, string> = {
   completed: "Completed",
+  partial: "Partial session",
   skipped: "Skipped",
   not_logged: "Not logged",
   planned: "Planned",
@@ -38,11 +39,14 @@ export function CalendarPage() {
   const [month, setMonth] = useState(initial.slice(0, 7));
   const [sessions, setSessions] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadedMonth, setLoadedMonth] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    let current = true;
+    const timeout = setTimeout(() => controller.abort("timeout"), 12000);
     setLoading(true);
     setError("");
     const range = monthRange(month);
@@ -56,23 +60,26 @@ export function CalendarPage() {
     })
       .then(async (response) => {
         const result = await response.json();
+        if (!current) return;
         if (!response.ok) throw new Error(result.error);
         setSessions(
           result.sessions.map(
             (row: unknown) => remoteWorkoutSchema.parse(row).session,
           ),
         );
+        setLoadedMonth(month);
       })
       .catch((e) => {
-        if (e.name !== "AbortError")
+        if (current && (e.name !== "AbortError" || controller.signal.reason === "timeout"))
           setError(
             "Workout history could not be loaded. Retry before interpreting this calendar.",
           );
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        clearTimeout(timeout);
+        if (current) setLoading(false);
       });
-    return () => controller.abort();
+    return () => { current = false; clearTimeout(timeout); controller.abort(); };
   }, [month, retry, workout.history]);
   if (!program) return null;
   const merged = new Map(sessions.map((s) => [s.id, s]));
@@ -119,7 +126,7 @@ export function CalendarPage() {
   }
   return (
     <>
-      <PageHeading eyebrow="Every session counts" title="Your calendar." />
+      <PageHeading eyebrow="Your consistency" title="See your progress." />
       <div className="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]">
         <Panel>
           <div className="flex items-center justify-between">
@@ -145,7 +152,8 @@ export function CalendarPage() {
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-          {loading ? (
+          <p role="status" className="min-h-5 pt-2 text-center text-[11px] text-primary-muted">{loading && loadedMonth === month ? "Updating saved sessions…" : ""}</p>
+          {loading && loadedMonth !== month ? (
             <p className="py-16 text-center text-sm" role="status">
               Loading your workouts…
             </p>
@@ -190,11 +198,13 @@ export function CalendarPage() {
                         " " +
                         (status === "completed"
                           ? "bg-primary text-background"
-                          : status === "skipped"
-                            ? "bg-accent/10 text-accent"
-                            : date === today
-                              ? "bg-surface-elevated"
-                              : "")
+                          : status === "partial"
+                            ? "bg-red-100 text-red-800"
+                            : status === "skipped"
+                              ? "bg-accent-muted text-accent"
+                              : date === today
+                                ? "bg-surface-elevated"
+                                : "")
                       }
                     >
                       <span>{date.slice(-2).replace(/^0/, "")}</span>
@@ -218,25 +228,31 @@ export function CalendarPage() {
               </div>
               <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-primary-muted">
                 <span>● Completed</span>
+                <span className="text-red-600">◐ Partial session</span>
                 <span className="text-accent">● Skipped</span>
                 <span>· Scheduled</span>
               </div>
-              <div className="mt-6 grid grid-cols-3 border-t border-border pt-5 text-center">
-                {(["completed", "skipped", "not_logged"] as DayState[]).map(
-                  (status) => (
-                    <div key={status}>
-                      <p className="text-2xl font-semibold">
-                        {
-                          dates.filter((date) => get(date).state === status)
-                            .length
-                        }
-                      </p>
-                      <p className="mt-1 text-xs text-primary-muted">
-                        {labels[status]}
-                      </p>
-                    </div>
-                  ),
-                )}
+              <div className="mt-6 grid grid-cols-2 gap-y-4 border-t border-border pt-5 text-center sm:grid-cols-4">
+                {(
+                  [
+                    "completed",
+                    "partial",
+                    "skipped",
+                    "not_logged",
+                  ] as DayState[]
+                ).map((status) => (
+                  <div key={status}>
+                    <p className="text-2xl font-semibold">
+                      {
+                        dates.filter((date) => get(date).state === status)
+                          .length
+                      }
+                    </p>
+                    <p className="mt-1 text-xs text-primary-muted">
+                      {labels[status]}
+                    </p>
+                  </div>
+                ))}
               </div>
             </>
           )}
@@ -256,9 +272,9 @@ export function CalendarPage() {
             })}
           </p>
           <h2 className="mt-2 text-2xl font-semibold">
-            {loading || error ? "Workout history" : labels[selectedDay.state]}
+            {(loading && loadedMonth !== month) || error ? "Workout history" : labels[selectedDay.state]}
           </h2>
-          {!loading && !error && (
+          {loadedMonth === month && !error && (
             <>
               <p className="mt-3 text-sm text-primary-muted">
                 {selectedDay.day?.title ||
@@ -271,6 +287,7 @@ export function CalendarPage() {
                 >
                   <summary className="cursor-pointer text-sm font-semibold">
                     {session.title} · {workoutTotals(session).sets} sets
+                    {session.outcome === "partial" ? " · Partial" : ""}
                   </summary>
                   <ul className="mt-3 space-y-3 text-sm">
                     {session.exercises.map((e) => (
@@ -299,7 +316,8 @@ export function CalendarPage() {
               ))}
               {selected <= today &&
                 selectedDay.day?.kind === "training" &&
-                selectedDay.state !== "completed" && (
+                selectedDay.state !== "completed" &&
+                selectedDay.state !== "partial" && (
                   <button
                     disabled={saving}
                     className={primary + " mt-6 w-full"}

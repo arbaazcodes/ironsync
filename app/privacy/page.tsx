@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       </Link>
       <header>
         <h1 className="text-3xl font-semibold">Your privacy.</h1>
-        <p className="mt-3 text-primary-muted">Updated 23 October 2026</p>
+        <p className="mt-3 text-primary-muted">Updated 4 November 2026</p>
       </header>
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">What you share</h2>
@@ -68,14 +68,20 @@ export default function PrivacyPage() {
           loaded when the matching account signs in.
         </p>
         <p>
-          For account-data access, correction or deletion requests, contact{" "}
+          You can <Link className="underline" href="/delete-account">delete your account</Link> from your profile or the public deletion page after verifying your current password. This removes your sign-in, profile, saved training and meal plans, workouts, calendar choices, check-ins, reminders and export records from the active service. The app also attempts to remove that account’s saved drafts and caches on the current device. Files you downloaded and local copies on other devices are not remotely erased; clear site or app data on those devices.
+        </p>
+        <p>
+          For account-data access, correction or help with deletion, contact{" "}
           <a className="underline" href="mailto:support@ironsync.online">
             support@ironsync.online
           </a>
-          . Account deletion is currently handled through support rather than a
-          button in the app. Hosting and database providers may retain
-          operational logs or backups under their own retention policies.
+          . Separate gym-membership records maintained by a gym are not erased by deleting your public app account; contact that gym about its records. Hosting and database providers may retain operational logs or backups under their own retention policies. Short-lived abuse-prevention counters may remain. Deletion does not retract messages already processed by Google’s Gemini API.
         </p>
+      </section>
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Optional AI coach</h2>
+        <p>When you send a coach message, the current conversation is sent to Google’s Gemini API to generate a reply. Your account email, age, height and weight are not automatically included. If you turn on plan sharing, the request also includes your goal, experience, equipment, schedule, food preference, exclusions and professional-guidance flag. Leave it off to send only the conversation.</p>
+        <p>Chat history is kept in this tab’s session storage for your account. New chat clears that local conversation. Sending a message does not create a chat-history record in IronSync’s database. Google processes API requests under its applicable Gemini API terms and data practices; avoid sharing information you do not want processed by that provider. Usage counters limit requests.</p>
       </section>
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">External sources</h2>

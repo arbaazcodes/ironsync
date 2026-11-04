@@ -1,2 +1,2 @@
-import { TodayPage } from "@/components/consumer/TrainingPages";
-export default function Page() { return <TodayPage />; }
+import { TrainHome } from "@/components/trainer/TrainHome";
+export default function Page() { return <TrainHome />; }

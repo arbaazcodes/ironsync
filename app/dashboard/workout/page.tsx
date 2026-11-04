@@ -1,2 +1,2 @@
-import { WorkoutWorkspace } from "@/components/workout/WorkoutWorkspace";
-export default function WorkoutPage() { return <WorkoutWorkspace />; }
+import { GuidedWorkout } from "@/components/trainer/GuidedWorkout";
+export default function WorkoutPage() { return <GuidedWorkout />; }

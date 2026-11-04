@@ -2,6 +2,7 @@ import type { Workout } from "@/lib/workouts/model";
 import { dateInZone, weekdayOf, type ProgramRecord } from "./types";
 export type DayState =
   | "completed"
+  | "partial"
   | "skipped"
   | "not_logged"
   | "planned"
@@ -31,8 +32,9 @@ export function calendarDay(
   const day = record?.program.schedule.find(
     (d) => d.weekday === weekdayOf(date),
   );
-  const state: DayState = completed.length
+  const state: DayState = completed.some(s => s.outcome !== "partial")
     ? "completed"
+    : completed.length ? "partial"
     : !record
       ? "before_plan"
       : day?.kind !== "training"

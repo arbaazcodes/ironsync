@@ -154,6 +154,9 @@ export function WorkoutEditor({ store }: { store: WorkoutStore }) {
               Export device copy
             </button>
           )}
+          {state.blocked && !state.conflict && (
+            <button className={button} onClick={() => act(() => store.restoreDeviceCopy())}>Restore device copy</button>
+          )}
           {state.blocked && state.conflict && (
             <div className="space-y-3">
               <p>

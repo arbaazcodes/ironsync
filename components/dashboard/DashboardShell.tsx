@@ -5,33 +5,47 @@ import {
   Activity,
   CalendarDays,
   Dumbbell,
-  Home,
+  Compass,
   UserRound,
   Utensils,
+  MessageCircle,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 const tabs = [
-  { name: "Today", href: "/dashboard", icon: Home },
-  { name: "Plan", href: "/dashboard/plan", icon: Dumbbell },
+  { name: "Train", href: "/dashboard", icon: Dumbbell },
+  { name: "Explore", href: "/dashboard/explore", icon: Compass },
   { name: "Food", href: "/dashboard/nutrition", icon: Utensils },
-  { name: "Calendar", href: "/dashboard/calendar", icon: CalendarDays },
+  { name: "Progress", href: "/dashboard/calendar", icon: CalendarDays },
   { name: "Profile", href: "/dashboard/profile", icon: UserRound },
 ];
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const selectedTab = (name: string, href: string) =>
+    path === href ||
+    (name === "Train" &&
+      ["/dashboard/plan", "/dashboard/ready"].includes(path)) ||
+    (name === "Explore" &&
+      [
+        "/dashboard/explore/",
+        "/dashboard/exercise/",
+        "/dashboard/session",
+      ].some((prefix) => path.startsWith(prefix)));
+  if (path === "/dashboard/workout")
+    return <div className="trainer-theme">{children}</div>;
   return (
-    <div className="min-h-dvh bg-background text-primary">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md">
+    <div className="trainer-theme min-h-dvh bg-background text-primary">
+      <a href="#app-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-surface focus:p-4">Skip to content</a>
+      <header className="sticky top-0 z-30 border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link
             href="/dashboard"
             className="flex min-h-11 items-center gap-2.5 text-lg font-bold tracking-tight"
-            aria-label="IronSync Today"
+            aria-label="IronSync Train"
           >
             <Activity className="h-6 w-6 text-accent" aria-hidden="true" />
             IronSync
-            <span className="ml-2 hidden border-l border-border pl-3 text-xs font-normal text-primary-muted sm:inline">
-              A little stronger, every day.
+            <span className="ml-2 hidden whitespace-nowrap border-l border-border pl-3 text-xs font-normal text-primary-muted lg:inline">
+              YOUR EVERYDAY TRAINER
             </span>
           </Link>
           <nav
@@ -42,11 +56,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={tab.href}
                 href={tab.href}
-                aria-current={path === tab.href ? "page" : undefined}
+                aria-current={
+                  selectedTab(tab.name, tab.href) ? "page" : undefined
+                }
                 className={
                   "rounded-lg px-4 py-3 text-sm font-medium " +
-                  (path === tab.href
-                    ? "bg-surface-elevated text-primary"
+                  (selectedTab(tab.name, tab.href)
+                    ? "bg-accent-muted text-accent"
                     : "text-primary-muted hover:text-primary")
                 }
               >
@@ -54,20 +70,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
-          <ThemeToggle />
+          <div className="flex items-center gap-1"><Link href="/dashboard/coach" aria-label="Chat with your trainer" aria-current={path === "/dashboard/coach" ? "page" : undefined} className={`flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold ${path === "/dashboard/coach" ? "bg-accent text-white" : "bg-accent-muted text-accent"}`}><MessageCircle size={18} /><span className="hidden sm:inline">Coach</span></Link><ThemeToggle /></div>
         </div>
       </header>
-      <div className="mx-auto w-full max-w-5xl px-4 pb-28 pt-7 sm:px-8 sm:pt-10 md:pb-12">
+      <main id="app-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-5 pb-28 pt-6 outline-none sm:px-8 sm:pt-9 md:pb-12">
         {children}
-      </div>
+      </main>
       <nav
         aria-label="Main mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface/95 px-2 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-2 backdrop-blur-lg md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface px-2 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-2 md:hidden"
       >
         {tabs.map((tab) => {
-          const selected =
-            path === tab.href ||
-            (tab.name === "Plan" && path === "/dashboard/workout");
+          const selected = selectedTab(tab.name, tab.href);
           const Icon = tab.icon;
           return (
             <Link
@@ -76,7 +90,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               aria-current={selected ? "page" : undefined}
               className={
                 "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium " +
-                (selected ? "text-accent" : "text-primary-muted")
+                (selected ? "bg-accent-muted text-accent" : "text-primary-muted")
               }
             >
               <Icon

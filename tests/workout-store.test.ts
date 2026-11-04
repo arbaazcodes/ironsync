@@ -31,6 +31,40 @@ function completedSet() {
   return session;
 }
 describe("workout persistence", () => {
+  it("recovers a missing cloud row only after an explicit choice, retaining a backup and every set", async () => {
+    const disk = storage(); const cloud = backend();
+    const store = controller("a", disk, cloud.api);
+    await store.initialize(); store.start(completedSet()); await store.sync();
+    const original = structuredClone(store.getSnapshot().draft!.session);
+    cloud.rows.clear(); store.edit(original); await store.sync();
+    expect(store.getSnapshot().blocked).toBe(true);
+    expect(store.getSnapshot().conflict).toBeNull();
+    expect(cloud.rows.size).toBe(0);
+    store.restoreDeviceCopy(); await store.sync();
+    const restored = store.getSnapshot().draft!;
+    expect(restored.session.id).not.toBe(original.id);
+    expect(restored.session.exercises).toEqual(original.exercises);
+    expect(restored.session.startedAt).toBe(original.startedAt);
+    expect(restored.dirty).toBe(false);
+    expect(store.getSnapshot().blocked).toBe(false);
+    expect([...disk.data.keys()].some((key) => key.includes(":backup:"))).toBe(true);
+    expect(cloud.rows.size).toBe(1);
+  });
+  it("does not roll back a newer saved set when an earlier refresh arrives late", async () => {
+    const disk = storage(); const cloud = backend();
+    const store = controller("a", disk, cloud.api);
+    await store.initialize(); store.start(completedSet()); await store.sync();
+    const old = await cloud.api.list();
+    let resolve!: (rows: RemoteWorkout[]) => void;
+    cloud.api.list = () => new Promise((done) => { resolve = done; });
+    const refreshing = store.refresh();
+    const edited = structuredClone(store.getSnapshot().draft!.session);
+    edited.exercises[0].sets[0].reps = 18;
+    store.edit(edited); await store.sync(); resolve(old); await refreshing;
+    expect(store.getSnapshot().draft!.session.exercises[0].sets[0].reps).toBe(18);
+    expect(store.getSnapshot().history[0].session.exercises[0].sets[0].reps).toBe(18);
+    expect(store.getSnapshot().draft?.revision).toBe(2);
+  });
   it("restores decimal weights, reps, completion, IDs and timer immediately after refresh while offline", async () => {
     const disk = storage(); const cloud = backend();
     cloud.api.save = vi.fn().mockRejectedValue(new Error("Offline"));

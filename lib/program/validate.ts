@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { preferencesSchema, type Program } from "./types";
+import { preferencesSchema, mealEditSchema, type Program } from "./types";
 import { trainingExercise } from "./exercises";
 import { foodById } from "./foods";
 
@@ -40,6 +40,7 @@ const programSchema = z.object({
     .refine((days) => days.every((day, index) => day.weekday === index)),
   rationale: z.array(z.string().max(1000)).max(20),
   nutrition: z.object({
+    edits: z.array(mealEditSchema.refine(edit => Boolean(foodById(edit.foodId)), "Unknown food")).max(2000).optional(),
     targetCalories: z.number().min(0).max(10000).nullable(),
     proteinGuide: z.number().min(0).max(1000).nullable(),
     notes: z.array(z.string().max(1000)).max(20),

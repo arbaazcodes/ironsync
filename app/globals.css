@@ -2,6 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Consumer training space, scoped away from the gym-admin application. */
+.trainer-theme {
+  --background: #fafafa;
+  --background-subtle: #f4f4f5;
+  --surface: #ffffff;
+  --surface-elevated: #f0f0f2;
+  --surface-hover: #e8e8eb;
+  --primary-text: #111113;
+  --secondary-text: #626269;
+  --muted-text: #626269;
+  --border: #e3e3e7;
+  --accent: #d91f35;
+  --accent-hover: #b91429;
+  --accent-muted: #fff0f2;
+  color-scheme: light;
+}
+.dark .trainer-theme {
+  --background: #0b0b0d;
+  --background-subtle: #111113;
+  --surface: #171719;
+  --surface-elevated: #222225;
+  --surface-hover: #2b2b2f;
+  --primary-text: #fafafa;
+  --secondary-text: #b0b0b7;
+  --muted-text: #b0b0b7;
+  --border: #323237;
+  --accent: #ff6376;
+  --accent-hover: #ff8b99;
+  --accent-muted: #37171e;
+  color-scheme: dark;
+}
+.coach-page input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.trainer-theme .exercise-image { filter: grayscale(1); }
+.trainer-theme .brand-button { background: #d91f35; color: #fff; }
+.trainer-theme .brand-button:hover { background: #bd172c; }
+.trainer-theme .brand-panel, .trainer-theme .app-panel.brand-panel { background: #111113; color: #fff; }
+.trainer-theme .brand-panel .text-primary-muted { color: #b8b8bf; }
+.trainer-theme .app-panel { border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
+.trainer-theme .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-text); }
+.trainer-theme :is(button,a,input,select,summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.trainer-theme summary::-webkit-details-marker { display: none; }
+.trainer-theme .onboarding-options { animation: none; }
+@keyframes step-appear { from { opacity: .5; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-height: 760px) and (max-width: 1023px) {
+  .coach-page .exercise-media-frame { max-height: 240px; }
+}
+
 :root, .light {
   --background: #F7F7F5;
   --background-subtle: #EFEFEA;
@@ -97,7 +144,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+  scrollbar-gutter: stable;
   background-color: var(--background);
   color: var(--primary-text);
   -webkit-font-smoothing: antialiased;
@@ -110,7 +158,6 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  transition: background-color 0.25s ease, color 0.25s ease;
   -webkit-tap-highlight-color: transparent;
 }
 

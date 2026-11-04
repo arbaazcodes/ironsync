@@ -16,7 +16,7 @@ test("public signup, recovery and protected routes", async ({ page }) => {
   await page.goto("/dashboard/workout", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/\/auth\?mode=signin/);
   expect((await page.request.get("/api/workouts")).status()).toBe(401);
-  expect((await page.request.post("/api/coach", { data: { message: "hello" } })).status()).toBe(503);
+  expect((await page.request.post("/api/coach", { data: { message: "hello" } })).status()).toBe(401);
 });
 test("consumer sign-in, real set persistence, offline refresh, completion and account isolation", async ({ page, browser }) => {
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));

@@ -1,15 +1,12 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Clock3, Play, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useProgram } from "./ProgramProvider";
 import {
   useWorkoutState,
-  useWorkoutStore,
 } from "@/components/workout/WorkoutProvider";
-import { trainingExercise } from "@/lib/program/exercises";
 import { calendarDay } from "@/lib/program/calendar";
 import {
   dateInZone,
@@ -17,81 +14,13 @@ import {
   shiftDate,
   weekdayNames,
   weekdayOf,
-  type ProgramDay,
 } from "@/lib/program/types";
-import { newWorkout } from "@/lib/workouts/model";
+import { StartSession } from "./StartSession";
 import { ExerciseRow } from "./ExerciseGuide";
 import { PageHeading, Panel, TextLink, primary, secondary } from "./ui";
 
-export function StartSession({
-  day,
-  className = "",
-}: {
-  day: ProgramDay;
-  className?: string;
-}) {
-  const store = useWorkoutStore();
-  const state = useWorkoutState();
-  const { program } = useProgram();
-  const router = useRouter();
-  const [error, setError] = useState("");
-  const active = state.draft?.session.status === "active";
-  return (
-    <div className={className}>
-      <button
-        className={primary + " w-full"}
-        disabled={!state.ready || (!active && Boolean(state.draft?.dirty))}
-        onClick={() => {
-          setError("");
-          try {
-            if (!active) {
-              const workout = newWorkout(
-                day.title,
-                day.exercises.map((p) => {
-                  const e = trainingExercise(p.exerciseId)!;
-                  return {
-                    name: e.name,
-                    catalogId: e.id,
-                    sets: p.sets,
-                    measure: e.measure,
-                    target: p.target,
-                    restSeconds: p.restSeconds,
-                  };
-                }),
-              );
-              store.start({
-                ...workout,
-                scheduledFor: dateInZone(
-                  new Date(),
-                  program?.preferences.timeZone || "UTC",
-                ),
-              });
-            }
-            router.push("/dashboard/workout");
-          } catch (e) {
-            setError(
-              e instanceof Error ? e.message : "Could not start your workout.",
-            );
-          }
-        }}
-      >
-        <Play className="h-4 w-4" />
-        {active ? "Continue workout" : "Start workout"}
-        <ArrowRight className="ml-auto h-4 w-4" />
-      </button>
-      {state.draft?.dirty && !active && (
-        <p className="mt-2 text-xs text-primary-muted">
-          Sync your previous workout before starting another.
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="mt-2 text-sm">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
+export { StartSession } from "./StartSession";
+
 export function TodayPage() {
   const { program, programs, overrides, markDay } = useProgram();
   const state = useWorkoutState();
@@ -169,7 +98,7 @@ export function TodayPage() {
                   About {day.minutes} min · {day.exercises.length} exercises
                 </p>
                 {status.state === "completed" && (
-                  <p className="mt-4 flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-400">
+                  <p className="mt-4 flex items-center gap-2 text-sm font-medium text-accent">
                     <Check className="h-4 w-4" />
                     Workout recorded today
                   </p>
@@ -279,7 +208,7 @@ export function TodayPage() {
                         (s === "completed"
                           ? "bg-primary text-background"
                           : s === "skipped"
-                            ? "bg-accent/10 text-accent"
+                            ? "bg-accent-muted text-accent"
                             : "bg-surface-elevated")
                       }
                     >
