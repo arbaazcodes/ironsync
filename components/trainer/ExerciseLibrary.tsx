@@ -186,7 +186,7 @@ export function ExerciseLibrary({
                     alt={e.name}
                     className="exercise-image h-full w-full object-contain"
                   />
-                  <span className="absolute bottom-2 left-2 rounded-md bg-black/80 px-2 py-1 text-[9px] font-semibold capitalize text-white">
+                  <span className="absolute bottom-2 left-2 rounded-md bg-black/80 px-2 py-1 text-[11px] font-semibold capitalize text-white">
                     {e.level}
                   </span>
                   <span className="absolute right-2 top-2 rounded-full bg-white p-1.5 text-black shadow-sm">
@@ -194,13 +194,13 @@ export function ExerciseLibrary({
                   </span>
                 </div>
                 <div className="p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-accent">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
                     {e.muscle}
                   </p>
                   <h3 className="mt-1 min-h-10 text-sm font-bold leading-snug">
                     {e.name}
                   </h3>
-                  <p className="mt-2 truncate text-[10px] text-primary-muted">
+                  <p className="mt-2 truncate text-[11px] text-primary-muted">
                     {e.equipment
                       .map((item) => equipmentLabels[item])
                       .join(" + ") || "Bodyweight"}

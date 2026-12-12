@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
+import { BookOpen, ChevronRight, FileText, LogOut, Shield, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useProgram } from "./ProgramProvider";
 import {
@@ -9,9 +11,10 @@ import {
   equipmentLabels,
   weekdayNames,
 } from "@/lib/program/types";
-import { PageHeading, Panel, TextLink, secondary } from "./ui";
+import { PageHeading, Panel, SectionHeader, primary, secondary } from "./ui";
 import { AudioSettings, useAudioPreferences } from "@/components/trainer/WorkoutSound";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+
 export function ProfilePage() {
   const { user, signOut } = useAuth();
   const { program } = useProgram();
@@ -20,88 +23,114 @@ export function ProfilePage() {
   const audio = useAudioPreferences();
   if (!program) return null;
   const p = program.preferences;
+  const name = typeof user?.user_metadata?.full_name === "string" && user.user_metadata.full_name.trim() ? user.user_metadata.full_name.trim() : "Your profile";
+  const rows: [string, string][] = [
+    ["Goal", goalLabels[p.goal]],
+    ["Focus", focusLabels[p.focus || "full_body"]],
+    ["Experience", p.experience.charAt(0).toUpperCase() + p.experience.slice(1)],
+    ["Training days", p.trainingDays.map((d) => weekdayNames[d].slice(0, 3)).join(", ")],
+    ["Session length", `${p.duration} min`],
+    ["Body", p.weightKg && p.heightCm ? `${p.weightKg} kg · ${p.heightCm} cm` : "Not set"],
+    ["Equipment", p.equipment.map((e) => equipmentLabels[e]).join(", ") || "Bodyweight"],
+    ["Food", dietLabels[p.diet]],
+    ["Time zone", p.timeZone.replace(/_/g, " ")],
+  ];
+
+  async function leave() {
+    setBusy(true);
+    setError("");
+    try {
+      await signOut();
+    } catch {
+      setError("Could not sign out. Check your connection and try again.");
+      setBusy(false);
+    }
+  }
+
   return (
     <>
-      <PageHeading eyebrow="Preferences & account" title="Your training, your way." />
+      <PageHeading title="Profile" />
+      <section className="mb-6 flex items-center gap-4 rounded-[24px] bg-ink p-5 text-on-ink sm:p-6" aria-label="Account">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand font-display text-3xl font-bold text-on-brand" aria-hidden="true">
+          {name.slice(0, 1).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <h2 className="truncate font-display text-2xl font-bold leading-tight">{name}</h2>
+          <p className="mt-0.5 break-all text-sm text-ink-muted">{user?.email}</p>
+          <p className="mt-2 inline-flex rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold">{goalLabels[p.goal]} · {p.trainingDays.length} days a week</p>
+        </div>
+      </section>
+
       <div className="grid items-start gap-6 md:grid-cols-2">
-        <Panel>
-          <h2 className="text-xl font-semibold">
-            {user?.user_metadata?.full_name || "Your profile"}
-          </h2>
-          <p className="mt-2 break-words text-sm text-primary-muted">
-            {user?.email}
-          </p>
-          <dl className="mt-6 space-y-5 text-sm">
-            {[
-              ["Goal", goalLabels[p.goal]],
-              ["Focus", focusLabels[p.focus || "full_body"]],
-              ["Measurements", `${p.weightKg} kg · ${p.heightCm} cm`],
-              [
-                "Training days",
-                p.trainingDays
-                  .map((d) => weekdayNames[d].slice(0, 3))
-                  .join(", "),
-              ],
-              ["Experience", p.experience],
-              [
-                "Equipment",
-                p.equipment.map((e) => equipmentLabels[e]).join(", ") ||
-                  "Bodyweight",
-              ],
-              ["Food", dietLabels[p.diet]],
-              ["Timezone", p.timeZone],
-            ].map(([name, value]) => (
-              <div key={name} className="flex justify-between gap-5">
-                <dt className="text-primary-muted">{name}</dt>
-                <dd className="max-w-[65%] text-right font-medium">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-6 border-t border-border pt-3">
-            <TextLink href="/onboarding">Update my preferences</TextLink>
-          </div>
-        </Panel>
-        <div className="space-y-6">
-          <Panel>
-            <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">App preferences</h2><ThemeToggle /></div>
-            <AudioSettings {...audio} />
-            <p className="mt-2 text-xs leading-relaxed text-primary-muted">Sound settings stay on this device. Music starts when you begin or resume a workout.</p>
-          </Panel>
-          <Panel>
-            <h2 className="font-semibold">Simple. Personal. Yours.</h2>
-            <p className="mt-3 text-sm leading-relaxed text-primary-muted">
-              Your training plan and skipped days save to your account.
-              Completed workouts stay in your calendar when you update your
-              preferences.
-            </p>
-            <div className="mt-4 flex flex-col items-start">
-              <TextLink href="/exercises">Browse exercise library</TextLink>
-              <TextLink href="/privacy">Privacy policy</TextLink>
-              <TextLink href="/terms">Terms</TextLink>
-              <TextLink href="/delete-account">Delete my account</TextLink>
+        <section aria-labelledby="plan-settings">
+          <SectionHeader id="plan-settings" title="Your plan" />
+          <Panel className="!p-0">
+            <dl className="divide-y divide-border">
+              {rows.map(([label, value]) => (
+                <div key={label} className="flex min-h-[52px] items-center justify-between gap-5 px-5 py-3 text-sm">
+                  <dt className="shrink-0 text-primary-muted">{label}</dt>
+                  <dd className="text-right font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="border-t border-border p-4">
+              <Link href="/onboarding" className={primary + " w-full"}>
+                <SlidersHorizontal size={17} aria-hidden="true" /> Update my plan
+              </Link>
+              <p className="mt-2 text-center text-xs text-primary-muted">Completed workouts stay in your calendar.</p>
             </div>
           </Panel>
-          <button
-            className={secondary + " w-full"}
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              setError("");
-              try {
-                await signOut();
-              } catch {
-                setError("Could not sign out. Try again.");
-                setBusy(false);
-              }
-            }}
-          >
-            {busy ? "Signing out…" : "Sign out"}
-          </button>
-          {error && (
-            <p role="alert" className="text-sm">
-              {error}
-            </p>
-          )}
+        </section>
+
+        <div className="space-y-6">
+          <section aria-labelledby="app-settings">
+            <SectionHeader id="app-settings" title="App settings" />
+            <Panel>
+              <div className="mb-4 flex min-h-11 items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-bold">Appearance</p>
+                  <p className="text-xs text-primary-muted">Light or dark theme</p>
+                </div>
+                <ThemeToggle showLabel />
+              </div>
+              <div className="border-t border-border pt-4">
+                <AudioSettings {...audio} />
+                <p className="mt-2 text-xs leading-relaxed text-primary-muted">Sound settings stay on this device. Music starts when you begin or resume a workout.</p>
+              </div>
+            </Panel>
+          </section>
+
+          <section aria-labelledby="more-links">
+            <SectionHeader id="more-links" title="More" />
+            <Panel className="!py-1">
+              <ul className="divide-y divide-border">
+                {[
+                  { href: "/exercises", label: "Exercise library", Icon: BookOpen },
+                  { href: "/privacy", label: "Privacy policy", Icon: Shield },
+                  { href: "/terms", label: "Terms of use", Icon: FileText },
+                ].map(({ href, label, Icon }) => (
+                  <li key={href}>
+                    <Link href={href} className="flex min-h-[52px] items-center gap-3 text-sm font-semibold">
+                      <Icon size={18} className="text-primary-muted" aria-hidden="true" />
+                      <span className="flex-1">{label}</span>
+                      <ChevronRight size={18} className="text-primary-muted" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          </section>
+
+          <section aria-labelledby="account-actions" className="space-y-3">
+            <h2 id="account-actions" className="sr-only">Account actions</h2>
+            <button className={secondary + " w-full"} disabled={busy} onClick={() => void leave()}>
+              <LogOut size={17} aria-hidden="true" /> {busy ? "Signing out…" : "Sign out"}
+            </button>
+            {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
+            <Link href="/delete-account" className="flex min-h-11 items-center justify-center gap-2 rounded-2xl text-sm font-semibold text-danger hover:bg-danger-muted">
+              <Trash2 size={16} aria-hidden="true" /> Delete my account
+            </Link>
+          </section>
         </div>
       </div>
     </>

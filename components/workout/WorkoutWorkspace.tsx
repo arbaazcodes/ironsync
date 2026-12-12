@@ -93,7 +93,7 @@ export function WorkoutEditor({ store }: { store: WorkoutStore }) {
     link.href = url;
     link.download = "ironsync-workout-" + session.id + ".json";
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   if (!state.ready)
     return (
@@ -241,7 +241,7 @@ export function WorkoutEditor({ store }: { store: WorkoutStore }) {
             </select>
           </label>
           <button
-            className="rounded-xl bg-accent px-6 py-3 font-bold text-white disabled:opacity-40"
+            className="rounded-xl bg-accent px-6 py-3 font-bold text-on-accent disabled:opacity-40"
             disabled={Boolean(state.draft?.dirty)}
             onClick={() =>
               act(() => {
@@ -389,7 +389,7 @@ export function WorkoutEditor({ store }: { store: WorkoutStore }) {
                     className={
                       "h-11 rounded-lg border " +
                       (set.completed
-                        ? "bg-accent text-white border-accent"
+                        ? "bg-accent text-on-accent border-accent"
                         : "border-border")
                     }
                     onClick={() => {
@@ -515,7 +515,7 @@ export function WorkoutEditor({ store }: { store: WorkoutStore }) {
             </button>
           </div>
           <button
-            className="w-full rounded-xl bg-accent p-4 font-bold text-white disabled:opacity-40"
+            className="w-full rounded-xl bg-accent p-4 font-bold text-on-accent disabled:opacity-40"
             disabled={!totals?.sets || state.blocked}
             onClick={() =>
               change({

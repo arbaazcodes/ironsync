@@ -139,7 +139,7 @@ export default function MemberProfilePage() {
           ) : (
             <button
               onClick={() => setIsChangeModalOpen(true)}
-              className="py-2.5 px-4 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-mono uppercase font-bold tracking-wider flex items-center gap-2 shadow-accent-glow transition-all cursor-pointer"
+              className="py-2.5 px-4 rounded-xl bg-accent hover:bg-accent-hover text-on-accent text-xs font-mono uppercase font-bold tracking-wider flex items-center gap-2 shadow-accent-glow transition-all cursor-pointer"
             >
               <FileEdit className="w-4 h-4" />
               <span>Request a Change</span>
@@ -238,7 +238,7 @@ export default function MemberProfilePage() {
 
           <button
             onClick={() => setIsChangeModalOpen(true)}
-            className="py-2 px-3.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-mono uppercase font-bold tracking-wider flex items-center gap-2 shadow-sm transition-all cursor-pointer w-fit"
+            className="py-2 px-3.5 rounded-xl bg-accent hover:bg-accent-hover text-on-accent text-xs font-mono uppercase font-bold tracking-wider flex items-center gap-2 shadow-sm transition-all cursor-pointer w-fit"
           >
             <FileEdit className="w-3.5 h-3.5" />
             <span>Submit a New Request</span>
@@ -251,7 +251,7 @@ export default function MemberProfilePage() {
         {/* Top Identification Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-accent text-white flex items-center justify-center font-black text-xl shadow-accent-glow">
+            <div className="w-14 h-14 rounded-2xl bg-accent text-on-accent flex items-center justify-center font-black text-xl shadow-accent-glow">
               {member.fullName.charAt(0)}
             </div>
             <div>

@@ -4,7 +4,6 @@ import { z } from "zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Activity,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -12,7 +11,7 @@ import {
   ShieldCheck,
   Target, Flame, Heart, Leaf, CalendarDays, Ruler, Settings2,
 } from "lucide-react";
-import { SetupArtwork } from "@/components/trainer/SetupArtwork";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { useAuth } from "@/lib/context/AuthContext";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 import { SessionRecovery } from "@/components/auth/SessionRecovery";
@@ -282,9 +281,9 @@ export function ConsumerOnboarding() {
     return <SessionRecovery message={initializationError} />;
   if (isLoading || !user || loading || !initialized)
     return (
-      <p className="p-8" role="status">
-        Getting your preferences ready…
-      </p>
+      <div className="trainer-theme flex min-h-dvh items-center justify-center bg-background p-8 text-primary" role="status">
+        <p className="flex items-center gap-3 text-sm font-semibold text-primary-muted"><span className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-brand" aria-hidden="true" />Getting your preferences ready…</p>
+      </div>
     );
   if (loadError)
     return (
@@ -303,21 +302,21 @@ export function ConsumerOnboarding() {
       <header className="mx-auto flex max-w-xl items-center justify-between px-5 py-5">
         <Link
           href={program ? "/dashboard" : "/"}
-          className="flex min-h-11 items-center gap-2 font-bold"
+          className="flex min-h-11 items-center"
+          aria-label="IronSync home"
         >
-          <Activity size={22} className="text-accent" />
-          IronSync
+          <BrandMark />
         </Link>
-        <button type="button" disabled={busy} onClick={() => setShowSteps(v => !v)} aria-expanded={showSteps} aria-controls="setup-steps" className="flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 text-xs font-bold"><Settings2 size={16} /> All steps</button>
+        <button type="button" disabled={busy} onClick={() => setShowSteps(v => !v)} aria-expanded={showSteps} aria-controls="setup-steps" className="flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-xs font-bold hover:bg-surface-hover"><Settings2 size={16} aria-hidden="true" /> All steps</button>
       </header>
-      <main className="mx-auto max-w-xl px-5 pb-40 pt-2 sm:rounded-3xl sm:border sm:border-border sm:bg-surface sm:p-8 sm:pb-40">
-        {showSteps && <nav id="setup-steps" aria-label="Setup steps" className="mb-5 grid grid-cols-3 gap-2 rounded-2xl border border-border p-3">{STEP_ORDER.map((id, index) => <button key={id} type="button" disabled={busy} aria-current={step === id ? "step" : undefined} onClick={() => move(id)} className={`min-h-14 rounded-xl px-2 py-2 text-left text-xs ${step === id ? "bg-accent text-white" : "bg-surface-elevated"}`}><span className="block text-[10px] opacity-70">{String(index + 1).padStart(2, "0")}</span>{STEP_LABELS[id]}</button>)}</nav>}
-        <div className="mb-7 flex items-center gap-4">
+      <main className="mx-auto max-w-xl px-5 pb-44 pt-1 sm:rounded-[28px] sm:border sm:border-border sm:bg-surface sm:p-8 sm:pb-44 sm:shadow-card">
+        {showSteps && <nav id="setup-steps" aria-label="Setup steps" className="mb-5 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-surface p-3">{STEP_ORDER.map((id, index) => <button key={id} type="button" disabled={busy} aria-current={step === id ? "step" : undefined} onClick={() => move(id)} className={`min-h-14 rounded-xl px-2 py-2 text-left text-xs font-semibold ${step === id ? "bg-brand text-on-brand" : "bg-surface-elevated hover:bg-surface-hover"}`}><span className="block text-[11px] opacity-70">{String(index + 1).padStart(2, "0")}</span>{STEP_LABELS[id]}</button>)}</nav>}
+        <div className="mb-6 flex items-center gap-4">
           <button
             disabled={stepIndex === 0 || busy}
             onClick={() => move(STEP_ORDER[stepIndex - 1])}
             aria-label="Previous step"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border disabled:opacity-25"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface hover:bg-surface-hover disabled:opacity-25"
           >
             <ArrowLeft size={18} />
           </button>
@@ -327,10 +326,10 @@ export function ConsumerOnboarding() {
             aria-valuemin={0}
             aria-valuemax={STEPS.length}
             aria-valuenow={stepIndex + 1}
-            className="h-1.5 flex-1 overflow-hidden rounded-full bg-border"
+            className="h-2 flex-1 overflow-hidden rounded-full bg-surface-elevated"
           >
             <div
-              className="h-full rounded-full bg-[#d91f35]"
+              className="h-full rounded-full bg-brand transition-[width] duration-300"
               style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }}
             />
           </div>
@@ -338,18 +337,15 @@ export function ConsumerOnboarding() {
             {stepIndex + 1}/{STEPS.length}
           </span>
         </div>
-        <div className="mb-4 flex items-center gap-4 rounded-2xl bg-surface-elevated px-3">
-          <SetupArtwork variant={step === 9 ? "food" : [0, 8].includes(step) ? "body" : "train"} className="h-24 w-36 shrink-0 sm:h-28" />
-          <div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-accent">Your plan, your pace</p><p className="mt-1 text-base font-bold">{STEP_LABELS[step]}</p><p className="mt-1 text-xs text-primary-muted">Switch steps anytime.</p></div>
-        </div>
+        <p className="eyebrow mb-2 !text-accent">Step {stepIndex + 1} · {STEP_LABELS[step]}</p>
         <h1
           ref={heading}
           tabIndex={-1}
-          className="text-3xl font-extrabold leading-tight tracking-tight outline-none sm:text-4xl"
+          className="font-display text-[38px] font-bold leading-[1.05] tracking-tight outline-none sm:text-5xl"
         >
           {STEPS[step][0]}
         </h1>
-        <p className="mb-7 mt-3 text-sm leading-relaxed text-primary-muted">
+        <p className="mb-6 mt-3 text-[15px] leading-relaxed text-primary-muted">
           {STEPS[step][1]}
         </p>
         <form
@@ -584,7 +580,7 @@ export function ConsumerOnboarding() {
                       aria-label={weekdayNames[day]}
                       aria-pressed={data.trainingDays.includes(day)}
                       onClick={() => toggle("trainingDays", day)}
-                      className={`min-h-16 rounded-xl border text-xs font-bold ${data.trainingDays.includes(day) ? "border-[#d91f35] bg-[#d91f35] text-white" : "border-border bg-surface"}`}
+                      className={`min-h-16 rounded-xl border text-xs font-bold ${data.trainingDays.includes(day) ? "border-brand bg-brand text-on-brand" : "border-border bg-surface"}`}
                     >
                       {weekdayNames[day].slice(0, 3)}
                     </button>
@@ -720,7 +716,7 @@ export function ConsumerOnboarding() {
                   {[
                     ["Focus", focusLabels[data.focus || "full_body"], 1],
                     ["Goal", goalLabels[data.goal], 2],
-                    ["Experience", data.experience, 3],
+                    ["Experience", data.experience ? data.experience[0].toUpperCase() + data.experience.slice(1) : data.experience, 3],
                     [
                       "Days",
                       data.trainingDays
@@ -743,12 +739,13 @@ export function ConsumerOnboarding() {
                       key={label}
                       type="button"
                       onClick={() => move(Number(index))}
+                      aria-label={`Edit ${label}: ${value}`}
                       className="flex min-h-16 w-full items-center justify-between gap-4 py-3 text-left text-sm"
                     >
                       <span className="text-primary-muted">{label}</span>
                       <span className="max-w-[65%] text-right font-semibold">
                         {value}
-                        <span className="ml-2 text-xs text-accent">Edit</span>
+                        <span className="ml-2 text-xs font-bold text-accent" aria-hidden="true">Edit</span>
                       </span>
                     </button>
                   ))}
@@ -763,12 +760,12 @@ export function ConsumerOnboarding() {
               </>
             )}
           </div>
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[max(env(safe-area-inset-bottom),1rem)] pt-4">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[max(env(safe-area-inset-bottom),1rem)] pt-4 backdrop-blur-md">
             <div className="mx-auto max-w-xl px-5">
               {error && (
                 <p
                   role="alert"
-                  className="mb-3 text-sm font-medium text-accent"
+                  className="mb-3 rounded-xl bg-danger-muted p-3 text-sm font-semibold text-danger"
                 >
                   {error}
                 </p>
@@ -785,7 +782,7 @@ export function ConsumerOnboarding() {
                     : "Continue"}
                 <ArrowRight size={18} />
               </button>
-              {step !== 8 && step !== 4 && step !== 9 && step !== 10 && <button type="button" disabled={busy} onClick={() => { if (step === 0) update("sex", "skip"); if (step === 7 && (data.trainingDays.length < 2 || data.trainingDays.length > 5)) update("trainingDays", defaults.trainingDays); move(STEP_ORDER[stepIndex + 1]); }} className="mt-1 min-h-10 w-full text-xs font-semibold text-primary-muted">{step === 0 ? "Skip calorie estimate" : "Skip · keep current choice"}</button>}
+              {step !== 8 && step !== 4 && step !== 9 && step !== 10 && <button type="button" disabled={busy} onClick={() => { if (step === 0) update("sex", "skip"); if (step === 7 && (data.trainingDays.length < 2 || data.trainingDays.length > 5)) update("trainingDays", defaults.trainingDays); move(STEP_ORDER[stepIndex + 1]); }} className="mt-1 min-h-11 w-full text-sm font-semibold text-primary-muted hover:text-primary">{step === 0 ? "Skip calorie estimate" : "Skip · keep current choice"}</button>}
               <p className="mt-2 text-center text-[11px] text-primary-muted">
                 {step === STEPS.length - 1
                   ? "Your previous workout history stays saved."
@@ -817,10 +814,10 @@ function Choice({
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex w-full items-center justify-between gap-3 rounded-2xl border text-left transition-colors ${compact ? "min-h-14 px-3 py-3" : "min-h-20 p-5"} ${selected ? "border-[#d91f35] bg-accent-muted text-primary shadow-[inset_3px_0_0_#d91f35]" : "border-border bg-surface"}`}
+      className={`flex w-full items-center justify-between gap-3 rounded-2xl border text-left transition-colors ${compact ? "min-h-14 px-3 py-3" : "min-h-20 p-5"} ${selected ? "border-brand bg-accent-muted text-primary ring-1 ring-brand" : "border-border bg-surface hover:border-border-hover"}`}
     >
       <span className="flex items-center gap-3">
-        <span className={`flex shrink-0 items-center justify-center rounded-xl ${compact ? "h-8 w-8" : "h-11 w-11"} ${selected ? "bg-accent text-white" : "bg-surface-elevated text-primary-muted"}`}><Icon size={compact ? 16 : 21} aria-hidden="true" /></span>
+        <span className={`flex shrink-0 items-center justify-center rounded-xl ${compact ? "h-8 w-8" : "h-11 w-11"} ${selected ? "bg-brand text-on-brand" : "bg-surface-elevated text-primary-muted"}`}><Icon size={compact ? 16 : 21} aria-hidden="true" /></span>
         <span>
         <span className={`block font-bold ${compact ? "text-xs" : "text-sm"}`}>
           {label}
@@ -833,9 +830,9 @@ function Choice({
         </span>
       </span>
       <span
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-[#d91f35] bg-[#d91f35] text-white" : "border-border"}`}
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-brand bg-brand text-on-brand" : "border-border"}`}
       >
-        {selected && <Check size={12} />}
+        {selected && <Check size={12} strokeWidth={3} aria-hidden="true" />}
       </span>
     </button>
   );

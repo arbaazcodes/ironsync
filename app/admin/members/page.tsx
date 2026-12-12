@@ -416,7 +416,7 @@ function MembersManager() {
             <FileEdit className="w-4 h-4 text-accent" />
             <span>Change Requests</span>
             {(Array.isArray(changeRequests) ? changeRequests : []).filter((r) => r && r.status === "pending").length > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-accent text-white text-[10px] font-mono font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-accent text-on-accent text-[10px] font-mono font-bold">
                 {(Array.isArray(changeRequests) ? changeRequests : []).filter((r) => r && r.status === "pending").length}
               </span>
             )}
@@ -440,7 +440,7 @@ function MembersManager() {
               });
               setIsAddModalOpen(true);
             }}
-            className="py-2.5 px-4 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs uppercase tracking-wider shadow-accent-glow flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className="py-2.5 px-4 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold text-xs uppercase tracking-wider shadow-accent-glow flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             <span>Add New Member</span>
@@ -483,7 +483,7 @@ function MembersManager() {
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-colors ${
                 statusFilter === st
-                  ? "bg-accent text-white font-bold shadow-sm"
+                  ? "bg-accent text-on-accent font-bold shadow-sm"
                   : "text-primary-muted hover:text-primary hover:bg-surface-elevated"
               }`}
             >
@@ -531,7 +531,7 @@ function MembersManager() {
                 });
                 setIsAddModalOpen(true);
               }}
-              className="py-2.5 px-5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs uppercase tracking-wider shadow-accent-glow inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="py-2.5 px-5 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold text-xs uppercase tracking-wider shadow-accent-glow inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Add Member</span>
@@ -1070,7 +1070,7 @@ function MembersManager() {
                 <button
                   type="submit"
                   disabled={addLoading}
-                  className="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold uppercase tracking-wider flex items-center gap-2 shadow-accent-glow transition-all"
+                  className="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold uppercase tracking-wider flex items-center gap-2 shadow-accent-glow transition-all"
                 >
                   {addLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                   Register & Generate ID
@@ -1139,7 +1139,7 @@ function MembersManager() {
               <button
                 type="button"
                 onClick={handleCloseCredentials}
-                className="py-2.5 px-3 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs uppercase tracking-wider shadow-accent-glow transition-all cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold text-xs uppercase tracking-wider shadow-accent-glow transition-all cursor-pointer"
               >
                 Done / Close
               </button>

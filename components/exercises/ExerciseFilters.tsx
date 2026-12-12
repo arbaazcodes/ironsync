@@ -41,7 +41,7 @@ export function ExerciseFilters({ filters }: { filters: Filters }) {
             <option value="">All levels</option>{DIFFICULTIES.map(value => <option key={value}>{value}</option>)}
           </select>
         </label>
-        <button type="submit" disabled={pending} className="min-h-12 self-end rounded-xl bg-accent px-4 text-sm font-bold text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60">{pending ? "Searching…" : "Search"}</button>
+        <button type="submit" disabled={pending} className="min-h-12 self-end rounded-xl bg-accent px-4 text-sm font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60">{pending ? "Searching…" : "Search"}</button>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-xs text-primary-muted">
         <p>Filters combine. Equipment lists include required accessories.</p>

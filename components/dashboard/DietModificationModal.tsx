@@ -180,7 +180,7 @@ export function DietModificationModal({
             <button
               type="submit"
               disabled={loading || !notes.trim()}
-              className="py-2.5 px-6 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-accent-glow transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+              className="py-2.5 px-6 rounded-xl bg-accent hover:bg-accent-hover text-on-accent text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-accent-glow transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
             >
               {loading ? (
                 <>

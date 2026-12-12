@@ -54,7 +54,7 @@ export function ExerciseMedia({
               type="button"
               aria-pressed={position === i}
               onClick={() => setSelection({ id: exerciseId, position: i })}
-              className={`min-h-11 rounded-lg text-xs font-bold ${position === i ? "bg-[#111113] text-white" : "text-neutral-600"}`}
+              className={`min-h-11 rounded-lg text-xs font-bold ${position === i ? "bg-primary text-background" : "text-primary-muted"}`}
             >
               Position {i + 1}
             </button>
@@ -75,5 +75,5 @@ function ExerciseVideo({ demo, name, playing, onError }: { demo: ExerciseDemo; n
     document.addEventListener("visibilitychange", visibility);
     return () => { element.pause(); document.removeEventListener("visibilitychange", visibility); };
   }, [playing]);
-  return <figure className="overflow-hidden rounded-2xl border border-border bg-surface"><video ref={video} className="aspect-square w-full object-contain" aria-label={`${name} movement demonstration`} src={demo.src} poster={demo.poster} controls playsInline muted loop preload="none" onError={onError} /><figcaption className="px-3 py-2 text-[10px] text-primary-muted">AI-generated movement reference · Follow the written form cues.</figcaption></figure>;
+  return <figure className="overflow-hidden rounded-2xl border border-border bg-surface"><video ref={video} className="aspect-square w-full object-contain" aria-label={`${name} movement demonstration`} src={demo.src} poster={demo.poster} controls playsInline muted loop preload="none" onError={onError} /><figcaption className="px-3 py-2 text-[11px] text-primary-muted">AI-generated movement reference · Follow the written form cues.</figcaption></figure>;
 }

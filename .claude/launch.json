@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ironsync-fixture",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/dev-with-fixture.mjs"],
+      "port": 3100
+    }
+  ]
+}

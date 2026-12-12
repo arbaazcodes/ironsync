@@ -173,17 +173,17 @@ export function ExerciseRow({
       <span className="hidden w-5 text-xs text-primary-muted sm:inline">
         {String(index + 1).padStart(2, "0")}
       </span>
-      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-white">
+      <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl border border-border bg-white">
         <Image
           src={e.images[0]}
           width={112}
           height={112}
-          alt={e.name}
+          alt=""
           className="exercise-image h-full w-full object-contain"
         />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold leading-snug">{e.name}</p>
+        <p className="font-bold leading-snug">{e.name}</p>
         <p className="mt-1 text-sm text-primary-muted">
           {prescription.sets} sets · {prescription.target}
         </p>

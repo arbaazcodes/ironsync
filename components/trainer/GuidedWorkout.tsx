@@ -15,8 +15,7 @@ import {
   Play,
   RotateCcw,
   SkipForward,
-  X,
-} from "lucide-react";
+  X, Smile, BicepsFlexed, Flame } from "lucide-react";
 import {
   useWorkoutState,
   useWorkoutStore,
@@ -292,7 +291,7 @@ function CoachPlayer() {
           <X size={20} />
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] opacity-65">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] opacity-65">
             IronSync coach
           </p>
           <p className="truncate text-sm font-semibold">{session.title}</p>
@@ -376,7 +375,7 @@ function CoachPlayer() {
         {error && (
           <p
             role="alert"
-            className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800"
+            className="mt-3 rounded-xl bg-danger-muted p-3 text-sm font-semibold text-danger"
           >
             {error}
           </p>
@@ -391,9 +390,9 @@ function CoachPlayer() {
               eyebrow="One set at a time"
               title={
                 <>
-                  READY.
+                  Ready.
                   <br />
-                  SET. MOVE.
+                  Set. Move.
                 </>
               }
             />
@@ -425,7 +424,7 @@ function CoachPlayer() {
             {session.exercises.map((e, i) => (
               <div key={e.id}>
                 {(i === 0 || e.stage !== session.exercises[i - 1].stage) && (
-                  <p className="pb-2 pt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary-muted">
+                  <p className="pb-2 pt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-primary-muted">
                     {e.stage || "Training"}
                   </p>
                 )}
@@ -449,13 +448,13 @@ function CoachPlayer() {
         </div>
       ) : reviewing ? (
         <div className="mx-auto max-w-lg px-5 pb-10 pt-9 text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-neutral-100 text-red-600">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent-muted text-accent">
             <CheckCheck size={36} />
           </div>
           <p className="mt-5 text-xs font-bold uppercase tracking-widest text-accent">
-            {finished ? "Workout saved" : "Take a moment"}
+            {finished ? (state.draft?.dirty ? "Saved on this device · syncing" : "Workout saved") : "Take a moment"}
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">
+          <h1 className="mt-2 font-display text-5xl font-bold leading-none tracking-tight">
             {progress.done === progress.total
               ? "You showed up. You did it."
               : "Every bit of work counts."}
@@ -483,13 +482,11 @@ function CoachPlayer() {
                       secondary +
                       " flex-col !px-2 " +
                       (feedback === value
-                        ? "!border-accent !bg-accent-muted !text-accent"
+                        ? "!border-brand !bg-accent-muted !text-primary ring-1 ring-brand"
                         : "")
                     }
                   >
-                    <span className="text-xl" aria-hidden="true">
-                      {["🙂", "💪", "😮‍💨"][i]}
-                    </span>
+                    {(() => { const Icon = [Smile, BicepsFlexed, Flame][i]; return <Icon size={22} aria-hidden="true" />; })()}
                     {["Easy", "Just right", "Hard"][i]}
                   </button>
                 ))}
@@ -547,10 +544,10 @@ function CoachPlayer() {
         </div>
       ) : c.phase === "paused" ? (
         <div className="mx-auto max-w-md px-5 pb-10 pt-10 text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-neutral-100 text-red-600">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent-muted text-accent">
             <Pause size={32} />
           </div>
-          <h1 className="mt-6 text-3xl font-bold">Take your time.</h1>
+          <h1 className="mt-6 font-display text-5xl font-bold leading-none">Take your time</h1>
           <p className="mt-3 text-sm leading-relaxed text-primary-muted">
             Your workout is paused at {exercise.name}, set {c.setIndex + 1}.
             Your saved sets are right here.
@@ -580,9 +577,9 @@ function CoachPlayer() {
           </button>
         </div>
       ) : resting ? (
-        <div className="mx-auto mt-6 max-w-md rounded-3xl bg-[#111113] px-5 pb-8 pt-5 text-center text-white">
+        <div className="mx-auto mt-6 max-w-md rounded-3xl bg-ink px-5 pb-8 pt-5 text-center text-on-ink">
           {nextExercise && (
-            <div className="mb-5 overflow-hidden rounded-3xl bg-[#f5f5f5] p-4 text-left text-neutral-900">
+            <div className="mb-5 overflow-hidden rounded-3xl bg-white p-4 text-left text-[#14110F]">
               <div className="mx-auto max-w-[210px]">
                 <ExerciseMedia
                   exerciseId={nextExercise.catalogId || ""}
@@ -590,23 +587,23 @@ function CoachPlayer() {
                   playing={false}
                 />
               </div>
-              <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+              <p className="mt-2 text-[11px] font-bold uppercase tracking-widest text-[#57534E]">
                 Up next · Set {next!.setIndex + 1} of {nextExercise.sets.length}
               </p>
               <div className="mt-1 flex items-baseline justify-between gap-3">
                 <h2 className="font-bold">{nextExercise.name}</h2>
-                <p className="shrink-0 text-xs text-slate-500">
+                <p className="shrink-0 text-xs text-[#57534E]">
                   {nextExercise.target || "Your pace"}
                 </p>
               </div>
             </div>
           )}
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-100">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
             Set saved. Nice work.
           </p>
-          <h1 className="mt-3 text-3xl font-bold">Take a breath.</h1>
+          <h1 className="mt-3 font-display text-4xl font-bold">Take a breath</h1>
           <p
-            className="my-4 text-[88px] font-bold leading-none tracking-tight tabular-nums"
+            className="my-4 font-display text-[104px] font-bold leading-none tracking-tight tabular-nums"
             role="timer"
             aria-label={`${seconds} seconds rest remaining`}
           >
@@ -620,7 +617,7 @@ function CoachPlayer() {
               +20 sec
             </button>
             <button
-              className="flex min-h-12 items-center gap-2 rounded-full bg-white px-7 text-sm font-bold text-red-700"
+              className="flex min-h-12 items-center gap-2 rounded-full bg-brand px-7 text-sm font-bold text-on-brand"
               onClick={() => act({ type: "skipRest" })}
             >
               Skip rest <SkipForward size={16} />
@@ -642,11 +639,11 @@ function CoachPlayer() {
             />
           </div>
           <section className="min-w-0 text-center lg:text-left">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">
               {phaseLabel[c.phase]} · {exercise.stage || "Training"} · Set{" "}
               {c.setIndex + 1}/{exercise.sets.length}
             </p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="mt-2 font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl">
               {exercise.name}
             </h1>
             <p className="mt-2 text-sm text-primary-muted">
@@ -656,7 +653,7 @@ function CoachPlayer() {
             {c.phase === "prepare" ? (
               <>
                 <p
-                  className="my-3 text-7xl font-bold tracking-tight tabular-nums text-accent"
+                  className="my-3 font-display text-8xl font-bold tracking-tight tabular-nums text-accent"
                   role="timer"
                 >
                   {seconds}
@@ -673,7 +670,7 @@ function CoachPlayer() {
               <>
                 {timed && (
                   <p
-                    className="mb-2 mt-4 text-6xl font-bold tabular-nums"
+                    className="mb-2 mt-4 font-display text-7xl font-bold tabular-nums"
                     role="timer"
                   >
                     {time(seconds)}
@@ -689,10 +686,10 @@ function CoachPlayer() {
                       max="1000"
                       step="1"
                       disabled={set.completed || state.blocked}
-                      value={set.reps ?? (timed ? targetSeconds(exercise) : "")}
-                      placeholder={exercise.target?.match(/\d+/)?.[0] || "10"}
+                      value={set.reps ?? ""}
+                      placeholder={String(timed ? targetSeconds(exercise) : exercise.target?.match(/\d+/)?.[0] || "10")}
                       onChange={(e) => edit("reps", e.target.value)}
-                      className="mt-2 min-h-14 w-full rounded-2xl border border-border bg-surface p-3 text-center text-2xl font-bold text-primary"
+                      className="mt-2 min-h-14 w-full rounded-2xl border border-border bg-surface p-3 text-center font-display text-3xl font-bold text-primary outline-none placeholder:text-primary-muted focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
                     />
                   </label>
                   {!timed && (
@@ -705,13 +702,10 @@ function CoachPlayer() {
                         max="1000"
                         step="0.25"
                         disabled={set.completed || state.blocked}
-                        value={
-                          set.weight ??
-                          (guide && guide.equipment.length === 0 ? 0 : "")
-                        }
-                        placeholder={previous?.weight?.toString() || "0"}
+                        value={set.weight ?? ""}
+                        placeholder={guide && guide.equipment.length === 0 ? "0" : previous?.weight?.toString() || "0"}
                         onChange={(e) => edit("weight", e.target.value)}
-                        className="mt-2 min-h-14 w-full rounded-2xl border border-border bg-surface p-3 text-center text-2xl font-bold text-primary"
+                        className="mt-2 min-h-14 w-full rounded-2xl border border-border bg-surface p-3 text-center font-display text-3xl font-bold text-primary outline-none placeholder:text-primary-muted focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
                       />
                     </label>
                   )}
@@ -792,8 +786,8 @@ function CoachPlayer() {
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div>
-      <p className="text-2xl font-bold tabular-nums">{value}</p>
-      <p className="mt-1 text-[10px] text-primary-muted">{label}</p>
+      <p className="font-display text-3xl font-bold tabular-nums">{value}</p>
+      <p className="mt-1 text-[11px] text-primary-muted">{label}</p>
     </div>
   );
 }
@@ -804,7 +798,7 @@ function MovementThumb({
 }) {
   const guide = trainingExercise(exercise.catalogId || "");
   return (
-    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#f5f5f5]">
+    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white">
       {guide ? (
         <Image
           src={guide.images[0]}
@@ -814,7 +808,7 @@ function MovementThumb({
           className="exercise-image h-full w-full object-contain"
         />
       ) : (
-        <Dumbbell className="text-red-600" />
+        <Dumbbell className="text-accent" aria-hidden="true" />
       )}
     </div>
   );

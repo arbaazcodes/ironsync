@@ -65,9 +65,9 @@ export function StartSession({ day, className = "", disabled = false, allowRepla
     <button className={primary + " w-full"}
       disabled={disabled || busy || !state.ready || !day.exercises.length || (!active && (state.blocked || Boolean(state.draft?.dirty)))}
       aria-busy={busy} onClick={() => void open()}>
-      <Play className="h-4 w-4" />
+      <Play className="h-4 w-4" aria-hidden="true" />
       {busy ? "Opening workout…" : active ? "Continue workout" : "Start workout"}
-      <ArrowRight className="ml-auto h-4 w-4" />
+      <ArrowRight className="ml-auto h-4 w-4" aria-hidden="true" />
     </button>
     {canReplace && allowReplace && <button
       disabled={disabled || busy || !state.ready || state.blocked || !day.exercises.length}
@@ -75,6 +75,6 @@ export function StartSession({ day, className = "", disabled = false, allowRepla
       Use this plan instead · no sets logged
     </button>}
     {state.draft?.dirty && !active && <p className="mt-2 text-xs text-primary-muted">Sync your previous workout before starting another.</p>}
-    {error && <p role="alert" className="mt-2 text-sm">{error}</p>}
+    {error && <p role="alert" className="mt-2 rounded-xl bg-danger-muted p-3 text-sm font-semibold text-danger">{error}</p>}
   </div>;
 }

@@ -5,7 +5,7 @@ import { Dumbbell } from "lucide-react";
 import { ROUTINES } from "@/lib/trainer/routine-catalog";
 import { BodyPartGrid } from "./BodyPartGrid";
 import dynamic from "next/dynamic";
-import { PageHeading } from "@/components/consumer/ui";
+import { PageHeading, segment, segmentTrack } from "@/components/consumer/ui";
 
 const ExerciseLibrary = dynamic(() => import("./ExerciseLibrary").then(m => m.ExerciseLibrary), {
   loading: () => <p role="status" className="min-h-48 py-8 text-sm text-primary-muted">Opening exercises…</p>,
@@ -15,9 +15,9 @@ export function ExplorePage({ exerciseCount }: { exerciseCount: number }) {
   const [view, setView, ready] = useSessionDraft("ironsync:explore-view:v1", viewSchema, "workouts");
   return (
     <>
-      <PageHeading eyebrow={`${exerciseCount} movements · ${ROUTINES.length} workouts`} title="Find your next move." />
+      <PageHeading eyebrow={`${exerciseCount} movements · ${ROUTINES.length} workouts`} title="Explore" description="Guided workouts by body part, or browse every movement." />
       <div
-        className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-surface-elevated p-1"
+        className={segmentTrack + " mb-5 grid-cols-2"}
         role="group"
         aria-label="Explore view"
       >
@@ -27,10 +27,10 @@ export function ExplorePage({ exerciseCount }: { exerciseCount: number }) {
             disabled={!ready}
             aria-pressed={ready && view === value}
             onClick={() => setView(value)}
-            className={`min-h-12 rounded-lg text-sm font-bold ${ready && view === value ? "bg-[#111113] text-white" : "text-primary-muted"}`}
+            className={segment(ready && view === value)}
           >
             {value === "workouts"
-              ? "Workouts by body part"
+              ? "Workouts"
               : `Exercises · ${exerciseCount}`}
           </button>
         ))}
@@ -39,8 +39,8 @@ export function ExplorePage({ exerciseCount }: { exerciseCount: number }) {
         <ExerciseLibrary />
       ) : (
         <>
-          <div className="mb-6 flex items-start gap-3 rounded-2xl bg-accent-muted p-4">
-            <Dumbbell size={20} className="mt-0.5 shrink-0 text-accent" />
+          <div className="mb-5 flex items-start gap-3 rounded-2xl border border-border bg-surface p-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-muted text-accent"><Dumbbell size={18} aria-hidden="true" /></span>
             <p className="text-sm leading-relaxed text-primary-muted">
               Choose a focus, preview the movements, then train one set at a
               time. Every workout uses the same guided player.

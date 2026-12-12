@@ -15,7 +15,8 @@ const json = (data: unknown, status = 200) =>
   });
 async function identity() {
   const client = await createServerSupabaseClient();
-  if (!client) return null;
+  // Unconfigured backend is an outage, not a signed-out user: callers' catch returns 503.
+  if (!client) throw new Error("Account service unavailable");
   const {
     data: { user },
     error,

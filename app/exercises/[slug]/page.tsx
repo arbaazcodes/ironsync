@@ -252,7 +252,7 @@ export default async function ExerciseDetailPage({ params }: Props) {
             </p>
             <Link
               href="/dashboard/workout"
-              className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-white"
+              className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-on-accent"
             >
               Open workout log
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

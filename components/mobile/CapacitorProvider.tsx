@@ -34,7 +34,7 @@ export function CapacitorProvider({ children }: { children: React.ReactNode }) {
           style: dark ? Style.Dark : Style.Light,
         }).catch(() => {});
         void StatusBar.setBackgroundColor({
-          color: dark ? "#0C0C0C" : "#F7F7F5",
+          color: dark ? "#000000" : "#F2F2F7",
         }).catch(() => {});
       };
       updateBars();

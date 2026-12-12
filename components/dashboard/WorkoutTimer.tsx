@@ -132,7 +132,7 @@ export function WorkoutTimer({
             <button
               onClick={() => { setMode("rest"); setIsRunning(false); setTimeLeft(duration); }}
               className={`px-2.5 py-1 text-[11px] font-mono rounded-md font-semibold transition-all ${
-                mode === "rest" ? "bg-accent text-white shadow-sm" : "text-primary-muted hover:text-primary"
+                mode === "rest" ? "bg-accent text-on-accent shadow-sm" : "text-primary-muted hover:text-primary"
               }`}
             >
               REST
@@ -140,7 +140,7 @@ export function WorkoutTimer({
             <button
               onClick={() => { setMode("stopwatch"); setIsRunning(false); setStopwatchSeconds(0); }}
               className={`px-2.5 py-1 text-[11px] font-mono rounded-md font-semibold transition-all ${
-                mode === "stopwatch" ? "bg-accent text-white shadow-sm" : "text-primary-muted hover:text-primary"
+                mode === "stopwatch" ? "bg-accent text-on-accent shadow-sm" : "text-primary-muted hover:text-primary"
               }`}
             >
               SET

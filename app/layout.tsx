@@ -64,7 +64,10 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "#0C0C0C",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F2F2F7" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
   interactiveWidget: "resizes-content",
 };
 
@@ -84,7 +87,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
-      <body className="font-sans antialiased bg-background text-primary min-h-screen flex flex-col selection:bg-accent/30 selection:text-white relative">
+      <body className="font-sans antialiased bg-background text-primary min-h-screen flex flex-col relative">
         <ThemeProvider>
           <CapacitorProvider>
             <AuthProvider>

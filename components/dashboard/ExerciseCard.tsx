@@ -154,7 +154,7 @@ export function ExerciseCard({
 
           <button
             onClick={handleOpenDetails}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent text-white font-mono text-xs font-bold hover:bg-accent-hover transition-all focus:ring-2 focus:ring-accent shadow-sm hover:shadow-accent-glow active:scale-95 whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent text-on-accent font-mono text-xs font-bold hover:bg-accent-hover transition-all focus:ring-2 focus:ring-accent shadow-sm hover:shadow-accent-glow active:scale-95 whitespace-nowrap"
             aria-label={`Watch demo and details for ${exercise.name}`}
           >
             <Play className="w-3.5 h-3.5 fill-white" />

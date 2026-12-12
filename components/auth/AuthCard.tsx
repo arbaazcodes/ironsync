@@ -114,14 +114,14 @@ export function AuthCard({
   }
   const Heading = headingLevel === 1 ? "h1" : "h2";
   const input =
-    "w-full rounded-xl border border-border bg-background p-3 text-primary";
+    "mt-1.5 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-base text-primary outline-none transition-colors hover:border-border-hover focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30";
   return (
-    <section className="rounded-3xl border border-border bg-surface p-5 space-y-5 sm:p-7">
-      {mode !== "reset" && <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-elevated p-1" aria-label="Account options">
-        {(["signin", "signup"] as const).map(option => <button key={option} type="button" disabled={busy || isLoading} aria-label={option === "signin" ? "Choose sign in" : "Choose create account"} aria-pressed={mode === option} onClick={() => { setMode(option); setError(""); setMessage(""); setShowPassword(false); }} className={`min-h-11 rounded-lg text-sm font-bold ${mode === option ? "bg-primary text-background shadow-sm" : "text-primary-muted"}`}>{option === "signin" ? "Sign in" : "Join IronSync"}</button>)}
+    <section className="rounded-[28px] border border-border bg-surface p-5 space-y-5 shadow-float sm:p-7">
+      {mode !== "reset" && <div className="grid grid-cols-2 gap-1 rounded-2xl bg-surface-elevated p-1" role="group" aria-label="Account options">
+        {(["signin", "signup"] as const).map(option => <button key={option} type="button" disabled={busy || isLoading} aria-pressed={mode === option} onClick={() => { setMode(option); setError(""); setMessage(""); setShowPassword(false); }} className={`min-h-11 rounded-xl text-sm font-bold transition-colors ${mode === option ? "bg-surface text-primary shadow-card ring-1 ring-border" : "text-primary-muted hover:text-primary"}`}>{option === "signin" ? "Sign in" : "Join IronSync"}</button>)}
       </div>}
       <div>
-        <Heading className="text-2xl font-bold">
+        <Heading className="font-display text-3xl font-bold leading-none">
           {mode === "signup"
             ? "Let’s get you started"
             : mode === "reset"
@@ -149,7 +149,7 @@ export function AuthCard({
       )}
       <form onSubmit={submit} className="space-y-4">
         {mode === "signup" && (
-          <label className="block">
+          <label className="block text-sm font-semibold">
             Name
             <input
               disabled={busy || isLoading}
@@ -162,7 +162,7 @@ export function AuthCard({
             />
           </label>
         )}
-        <label className="block">
+        <label className="block text-sm font-semibold">
           Email
           <input
             disabled={busy || isLoading}
@@ -176,7 +176,7 @@ export function AuthCard({
           />
         </label>
         {mode !== "reset" && (
-          <label className="block">
+          <label className="block text-sm font-semibold">
             Password
             <div className="relative"><input
               disabled={busy || isLoading}
@@ -192,27 +192,27 @@ export function AuthCard({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-            /><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)} className="absolute right-1 top-0 flex h-12 w-11 items-center justify-center text-primary-muted">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+            /><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)} className="absolute right-1 top-1.5 flex h-12 w-11 items-center justify-center rounded-lg text-primary-muted hover:text-primary">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
             {mode === "signup" && (
-              <span id="password-help" className="text-xs text-primary-muted">
+              <span id="password-help" className="mt-1 block text-xs font-normal text-primary-muted">
                 Use at least 12 characters.
               </span>
             )}
           </label>
         )}
         {error && (
-          <p role="alert" className="text-red-400">
+          <p role="alert" className="rounded-xl bg-danger-muted p-3 text-sm font-semibold text-danger">
             {error}
           </p>
         )}
         {message && (
-          <p role="status" className="text-accent">
+          <p role="status" className="rounded-xl bg-success-muted p-3 text-sm font-semibold text-success">
             {message}
           </p>
         )}
         <button
           disabled={busy || isLoading || !isConfigured}
-          className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-[#d91f35] p-3 font-bold text-white disabled:opacity-50"
+          className="pressable flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl bg-brand p-3 text-[15px] font-bold text-on-brand hover:bg-brand-hover disabled:opacity-50"
         >
           {busy
             ? "Please wait…"
@@ -224,7 +224,7 @@ export function AuthCard({
           {!busy && <ArrowRight size={18} aria-hidden="true" />}
         </button>
       </form>
-      <div className="flex flex-wrap gap-4 text-sm">
+      <div className="flex flex-wrap gap-2 text-sm font-semibold [&>button]:min-h-11 [&>button]:rounded-xl [&>button]:px-2 [&>button]:-ml-2 [&>button]:text-accent">
         {mode === "reset" && <button
           disabled={busy || isLoading}
           onClick={() => {

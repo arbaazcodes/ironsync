@@ -81,7 +81,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   onClick={() => setMobileOpen(false)}
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-accent text-white font-semibold shadow-sm"
+                      ? "bg-accent text-on-accent font-semibold shadow-sm"
                       : "text-primary-muted hover:text-primary hover:bg-surface-elevated"
                   }`}
                 >
@@ -137,7 +137,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   href={item.href}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all duration-150 ${
                     isActive
-                      ? "bg-accent text-white shadow-sm"
+                      ? "bg-accent text-on-accent shadow-sm"
                       : "text-primary-muted hover:text-primary hover:bg-surface-elevated"
                   }`}
                 >

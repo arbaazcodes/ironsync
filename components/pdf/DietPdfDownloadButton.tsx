@@ -101,7 +101,7 @@ export const DietPdfDownloadButton: React.FC<DietPdfDownloadButtonProps> = ({
         <button
           onClick={() => generateAndDownloadPdf(false)}
           disabled={downloadState === "preparing" || downloadState === "generating"}
-          className="flex-1 py-3 px-5 rounded-2xl bg-accent hover:bg-accent-hover text-white text-xs font-bold font-mono uppercase tracking-wider flex items-center justify-center gap-2 shadow-accent-glow transition-all active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed"
+          className="flex-1 py-3 px-5 rounded-2xl bg-accent hover:bg-accent-hover text-on-accent text-xs font-bold font-mono uppercase tracking-wider flex items-center justify-center gap-2 shadow-accent-glow transition-all active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed"
         >
           {downloadState === "preparing" || downloadState === "generating" ? (
             <Loader2 className="w-4 h-4 animate-spin" />

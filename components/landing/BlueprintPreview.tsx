@@ -28,7 +28,7 @@ export function BlueprintPreview() {
           {examples.map((item, index) => (
             <button key={item.label} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}
               className={"min-h-11 rounded-xl border px-2 py-2 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent " +
-                (selected === index ? "border-accent bg-accent text-white" : "border-border bg-surface-elevated text-primary-muted")}>
+                (selected === index ? "border-accent bg-accent text-on-accent" : "border-border bg-surface-elevated text-primary-muted")}>
               {item.label}
             </button>
           ))}

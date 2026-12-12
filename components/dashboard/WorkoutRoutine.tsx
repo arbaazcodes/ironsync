@@ -261,7 +261,7 @@ export function WorkoutRoutine({
           onClick={() => setShowTimer(!showTimer)}
           className={`self-start sm:self-auto py-2.5 px-4 rounded-2xl text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all border ${
             showTimer
-              ? "bg-accent border-accent text-white shadow-accent-glow"
+              ? "bg-accent border-accent text-on-accent shadow-accent-glow"
               : "bg-card border-border text-primary hover:border-accent/40 shadow-sm"
           }`}
         >
@@ -308,7 +308,7 @@ export function WorkoutRoutine({
                 onClick={() => handleSelectDay(idx)}
                 className={`relative px-4 py-3 rounded-2xl text-xs font-bold font-mono uppercase tracking-wider whitespace-nowrap transition-all flex items-center gap-2 border ${
                   isSelected
-                    ? "bg-accent border-accent text-white shadow-accent-glow"
+                    ? "bg-accent border-accent text-on-accent shadow-accent-glow"
                     : "bg-card border-border text-primary-muted hover:text-primary hover:border-border/80"
                 }`}
               >

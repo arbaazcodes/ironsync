@@ -144,7 +144,7 @@ export function ChangeRequestsDrawer({
                 }}
                 className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
                   filter === tab
-                    ? "bg-accent text-white font-bold shadow-xs"
+                    ? "bg-accent text-on-accent font-bold shadow-xs"
                     : "text-primary-muted hover:text-primary hover:bg-surface"
                 }`}
               >

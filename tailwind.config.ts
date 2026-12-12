@@ -37,16 +37,31 @@ const config: Config = {
           muted: "var(--accent-muted)",
           glow: "var(--accent-glow)",
         },
+        "on-accent": "var(--on-accent)",
+        brand: {
+          DEFAULT: "var(--brand)",
+          hover: "var(--brand-hover)",
+        },
+        "on-brand": "var(--on-brand)",
+        ink: {
+          DEFAULT: "var(--ink)",
+          muted: "var(--ink-muted)",
+        },
+        "on-ink": "var(--on-ink)",
+        success: { DEFAULT: "var(--success)", muted: "var(--success-muted)" },
+        warning: { DEFAULT: "var(--warning)", muted: "var(--warning-muted)" },
+        danger: { DEFAULT: "var(--danger)", muted: "var(--danger-muted)" },
         status: {
-          success: "#30D158",
-          warning: "#FF9F0A",
-          error: "#FF453A",
+          success: "var(--success)",
+          warning: "var(--warning)",
+          error: "var(--danger)",
         },
         divider: "var(--divider)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["-apple-system", "BlinkMacSystemFont", "\"SF Pro Text\"", "var(--font-sans)", "Inter", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "ui-monospace", "monospace"],
+        display: ["-apple-system", "BlinkMacSystemFont", "\"SF Pro Display\"", "var(--font-sans)", "system-ui", "sans-serif"],
       },
       borderRadius: {
         "3xl": "24px",
@@ -54,8 +69,9 @@ const config: Config = {
       boxShadow: {
         card: "var(--shadow-card)",
         "card-hover": "var(--shadow-card-hover)",
-        "accent-glow": "0 0 24px -4px rgba(255, 30, 30, 0.4)",
-        "accent-glow-lg": "0 0 48px -6px rgba(255, 30, 30, 0.55)",
+        float: "var(--shadow-float)",
+        "accent-glow": "0 0 24px -4px var(--accent-glow)",
+        "accent-glow-lg": "0 0 48px -6px var(--accent-glow)",
       },
       maxWidth: {
         "screen-custom": "1280px",

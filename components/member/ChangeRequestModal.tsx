@@ -558,7 +558,7 @@ export function ChangeRequestModal({
             <button
               type="submit"
               disabled={loading}
-              className="py-2.5 px-5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold uppercase tracking-wider flex items-center gap-2 shadow-accent-glow transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="py-2.5 px-5 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold uppercase tracking-wider flex items-center gap-2 shadow-accent-glow transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? (
                 <>

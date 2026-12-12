@@ -407,7 +407,7 @@ ${todayScheduleItem.exercises?.map((e, idx) => `  ${idx + 1}. **${e.name}** (${e
             onClick={() => setActiveView(activeView === "diet_chart" ? "chat" : "diet_chart")}
             className={`py-1.5 px-3 rounded-xl border font-bold flex items-center gap-1.5 shrink-0 transition-all active:scale-95 ${
               activeView === "diet_chart"
-                ? "bg-accent border-accent text-white shadow-accent-glow"
+                ? "bg-accent border-accent text-on-accent shadow-accent-glow"
                 : "bg-surface-elevated hover:bg-surface border border-border text-primary hover:border-accent/40"
             }`}
           >
@@ -453,7 +453,7 @@ ${todayScheduleItem.exercises?.map((e, idx) => `  ${idx + 1}. **${e.name}** (${e
                     <div
                       className={`p-4 rounded-2xl text-xs sm:text-sm leading-relaxed transition-all shadow-sm ${
                         isUser
-                          ? "bg-accent text-white font-medium rounded-tr-none shadow-accent/10"
+                          ? "bg-accent text-on-accent font-medium rounded-tr-none shadow-accent/10"
                           : "bg-surface-elevated border border-border text-primary rounded-tl-none prose-sm dark:prose-invert"
                       }`}
                     >
@@ -545,7 +545,7 @@ ${todayScheduleItem.exercises?.map((e, idx) => `  ${idx + 1}. **${e.name}** (${e
               <button
                 type="submit"
                 disabled={!inputText.trim() || isLoading}
-                className="p-2.5 rounded-xl bg-accent text-white hover:bg-accent-hover transition-all shadow-accent-glow disabled:opacity-40 active:scale-95"
+                className="p-2.5 rounded-xl bg-accent text-on-accent hover:bg-accent-hover transition-all shadow-accent-glow disabled:opacity-40 active:scale-95"
                 aria-label="Send Query"
               >
                 <Send className="w-4 h-4" />
@@ -688,7 +688,7 @@ ${todayScheduleItem.exercises?.map((e, idx) => `  ${idx + 1}. **${e.name}** (${e
                 type="button"
                 onClick={handleExecuteRebuild}
                 disabled={rebuildLoading}
-                className="py-2.5 px-6 rounded-xl text-xs font-bold font-mono uppercase tracking-wider bg-accent hover:bg-accent-hover text-white flex items-center gap-2 shadow-accent-glow disabled:opacity-50"
+                className="py-2.5 px-6 rounded-xl text-xs font-bold font-mono uppercase tracking-wider bg-accent hover:bg-accent-hover text-on-accent flex items-center gap-2 shadow-accent-glow disabled:opacity-50"
               >
                 {rebuildLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin text-white" />

@@ -90,14 +90,20 @@ export class WorkoutStore {
     return this.initialization;
   }
   private async load() {
+    let raw: string | null = null;
     try {
-      const raw = this.storage.getItem(this.key);
+      raw = this.storage.getItem(this.key);
       if (raw) {
         const draft = draftSchema.parse(JSON.parse(raw));
         if (draft.ownerId !== this.owner) throw new Error("Wrong owner");
         this.emit({ draft });
       }
     } catch {
+      // Keep the unreadable copy: a later persist() overwrites this key, and it may hold unsynced sets.
+      if (raw)
+        try {
+          this.storage.setItem(`${this.key}:backup:unreadable-${Date.now()}`, raw);
+        } catch {}
       this.emit({
         storageError:
           "The device draft could not be read. Cloud recovery will be attempted.",
@@ -348,21 +354,29 @@ export class WorkoutStore {
 }
 
 async function callApi(method: "GET" | "PUT", body?: SaveWorkout) {
-  const response = await fetch("/api/workouts", {
-    method,
-    cache: "no-store",
-    credentials: "same-origin",
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(12000),
-  });
-  const result = await response.json();
+  let response: Response;
+  try {
+    response = await fetch("/api/workouts", {
+      method,
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(12000),
+    });
+  } catch {
+    throw new Error("No connection to the cloud. Your sets are saved on this device.");
+  }
+  // A gateway or proxy error page is HTML, not JSON: never show its parse error.
+  const result = (await response.json().catch(() => null)) as
+    | { error?: string; remote?: unknown; sessions?: unknown }
+    | null;
   if (response.status === 409)
     throw new WorkoutConflict(
-      result.remote ? remoteWorkoutSchema.parse(result.remote) : null,
+      result?.remote ? remoteWorkoutSchema.parse(result.remote) : null,
     );
-  if (!response.ok)
-    throw new Error(result.error || "Cloud saving failed. Retry shortly.");
+  if (!response.ok || !result)
+    throw new Error(result?.error || "Cloud saving failed. Retry shortly.");
   return result;
 }
 export const workoutTransport: WorkoutTransport = {

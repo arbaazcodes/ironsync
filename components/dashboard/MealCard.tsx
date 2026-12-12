@@ -122,7 +122,7 @@ export function MealCard({
               </div>
             </div>
 
-            <span className="px-3 py-1 rounded-xl bg-accent text-white font-mono text-xs font-black shadow-accent-glow shrink-0">
+            <span className="px-3 py-1 rounded-xl bg-accent text-on-accent font-mono text-xs font-black shadow-accent-glow shrink-0">
               {meal.calories} kcal
             </span>
           </div>

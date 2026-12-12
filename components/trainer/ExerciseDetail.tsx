@@ -82,7 +82,7 @@ export function ExerciseDetail({
               </li>
             ))}
           </ol>
-          <p className="mt-5 rounded-xl border-l-2 border-[#d91f35] bg-surface-elevated p-4 text-sm leading-relaxed">
+          <p className="mt-5 rounded-xl border-l-2 border-accent bg-surface-elevated p-4 text-sm leading-relaxed">
             {e.cue}
           </p>
           <Link

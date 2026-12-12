@@ -134,14 +134,14 @@ export function SessionBuilder({
         href={
           routine ? `/dashboard/explore/${routine.focus}` : "/dashboard/explore"
         }
-        className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm text-primary-muted"
+        className="-ml-2 mb-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-primary-muted hover:bg-surface-hover hover:text-primary"
       >
-        <ArrowLeft size={17} />
-        Back to exercises
+        <ArrowLeft size={17} aria-hidden="true" />
+        Back
       </Link>
-      <PageHeading eyebrow="Make it yours" title="Review your workout." />
+      <PageHeading eyebrow="Make it yours" title="Review workout" description="Adjust sets, reps and rest, reorder or remove movements, then start." />
       {workout.draft?.session.status === "active" && (
-        <div className="mb-5 rounded-2xl border border-border bg-accent-muted p-4 text-sm">
+        <div className="mb-5 rounded-2xl border border-warning/30 bg-warning-muted p-4 text-sm" role="status">
           <strong>You have a workout in progress.</strong>
           <p className="mt-2">
             Continue and finish it before starting this one. Your current sets
@@ -180,7 +180,7 @@ export function SessionBuilder({
             return (
               <article
                 key={row.exerciseId}
-                className="rounded-2xl border border-border bg-surface p-4"
+                className="rounded-2xl border border-border bg-surface p-4 shadow-card"
               >
                 <div className="flex items-center gap-3">
                   <Image
@@ -191,7 +191,7 @@ export function SessionBuilder({
                     className="exercise-image h-16 w-16 rounded-xl bg-white object-contain"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
                       {String(index + 1).padStart(2, "0")} · {e.muscle}
                     </p>
                     <Link
@@ -215,7 +215,7 @@ export function SessionBuilder({
                   </button>
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-2">
-                  <label className="text-[11px] font-semibold text-primary-muted">
+                  <label className="text-xs font-semibold text-primary-muted">
                     Sets
                     <input
                       aria-label={`Sets for ${e.name}`}
@@ -229,7 +229,7 @@ export function SessionBuilder({
                       }
                     />
                   </label>
-                  <label className="text-[11px] font-semibold text-primary-muted">
+                  <label className="text-xs font-semibold text-primary-muted">
                     {timed ? "Seconds" : "Target reps"}
                     <input
                       aria-label={`${timed ? "Seconds" : "Target reps"} for ${e.name}`}
@@ -245,7 +245,7 @@ export function SessionBuilder({
                       }
                     />
                   </label>
-                  <label className="text-[11px] font-semibold text-primary-muted">
+                  <label className="text-xs font-semibold text-primary-muted">
                     Rest (sec)
                     <input
                       aria-label={`Rest for ${e.name}`}
@@ -293,11 +293,11 @@ export function SessionBuilder({
             </div>
           )}
         </div>
-        <aside className="h-fit rounded-2xl border border-border bg-surface p-5 lg:sticky lg:top-24">
+        <aside className="h-fit rounded-2xl border border-border bg-surface p-5 shadow-card lg:sticky lg:top-24">
           <p className="text-xs font-bold uppercase tracking-widest text-accent">
             Session overview
           </p>
-          <h2 className="mt-3 text-2xl font-bold">{rows.length} exercises</h2>
+          <h2 className="mt-2 font-display text-3xl font-bold leading-none">{rows.length} exercises</h2>
           <p className="mt-2 text-sm text-primary-muted">
             About {day.minutes} min · {rows.reduce((sum, r) => sum + r.sets, 0)}{" "}
             working sets
@@ -325,7 +325,7 @@ export function SessionBuilder({
             </p>
           )}
           {!valid && rows.length > 0 && (
-            <p role="alert" className="mt-3 text-xs text-accent">
+            <p role="alert" className="mt-3 text-xs font-semibold text-danger">
               Use a workout name, 1–5 sets, 1–300 reps/seconds and 20–300
               seconds of rest.
             </p>

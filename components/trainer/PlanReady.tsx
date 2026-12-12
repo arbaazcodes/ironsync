@@ -27,9 +27,9 @@ export function PlanReady() {
           eyebrow="Built around you"
           title={
             <>
-              YOUR PLAN.
+              Your plan.
               <br />
-              YOUR PACE.
+              Your pace.
             </>
           }
         />
@@ -37,7 +37,7 @@ export function PlanReady() {
       <p className="text-xs font-bold uppercase tracking-widest text-accent">
         Preferences saved
       </p>
-      <h1 className="mt-2 text-3xl font-bold">
+      <h1 className="mt-2 font-display text-5xl font-bold leading-none">
         {firstDay ? "Your plan is ready." : "Your training space is ready."}
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-primary-muted">
@@ -45,7 +45,7 @@ export function PlanReady() {
           ? "A manageable place to start. See each movement, log what you do and build a routine you can repeat."
           : "Automatic recommendations are paused for your individual needs. You can keep a log of a plan agreed with your trainer or clinician."}
       </p>
-      <div className="my-6 space-y-4 rounded-2xl border border-border p-5">
+      <div className="my-6 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-card">
         {[
           goalLabels[program.preferences.goal],
           `${focusLabels[program.preferences.focus || "full_body"]} focus`,
@@ -54,7 +54,7 @@ export function PlanReady() {
           "Meals that follow your food preferences",
         ].map((label) => (
           <p key={label} className="flex items-center gap-3 text-sm">
-            <Check size={17} className="shrink-0 text-accent" />
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand"><Check size={14} strokeWidth={3} aria-hidden="true" /></span>
             {label}
           </p>
         ))}

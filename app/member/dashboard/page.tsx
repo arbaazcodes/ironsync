@@ -229,7 +229,7 @@ export default function MemberDashboardPage() {
         <p className="text-xs text-primary-muted">Please re-authenticate or contact your gym front desk.</p>
         <Link
           href="/login?tab=member"
-          className="inline-block py-2 px-4 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold uppercase transition-colors"
+          className="inline-block py-2 px-4 rounded-xl bg-accent hover:bg-accent-hover text-on-accent text-xs font-bold uppercase transition-colors"
         >
           Return to Login
         </Link>
@@ -360,7 +360,7 @@ export default function MemberDashboardPage() {
           onClick={() => handleViewChange("overview")}
           className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
             activeView === "overview"
-              ? "bg-accent text-white shadow-accent-glow"
+              ? "bg-accent text-on-accent shadow-accent-glow"
               : "text-primary-muted hover:text-primary hover:bg-surface-elevated"
           }`}
         >
@@ -372,7 +372,7 @@ export default function MemberDashboardPage() {
           onClick={() => handleViewChange("workout")}
           className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
             activeView === "workout"
-              ? "bg-accent text-white shadow-accent-glow"
+              ? "bg-accent text-on-accent shadow-accent-glow"
               : "text-primary-muted hover:text-primary hover:bg-surface-elevated"
           }`}
         >
@@ -384,7 +384,7 @@ export default function MemberDashboardPage() {
           onClick={() => handleViewChange("diet")}
           className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
             activeView === "diet"
-              ? "bg-accent text-white shadow-accent-glow"
+              ? "bg-accent text-on-accent shadow-accent-glow"
               : "text-primary-muted hover:text-primary hover:bg-surface-elevated"
           }`}
         >
@@ -520,7 +520,7 @@ export default function MemberDashboardPage() {
               <button
                 onClick={handleCheckIn}
                 disabled={markingAttendance}
-                className="w-full sm:w-auto py-3 px-6 rounded-2xl bg-accent hover:bg-accent-hover text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-accent-glow transition-all active:scale-[0.99]"
+                className="w-full sm:w-auto py-3 px-6 rounded-2xl bg-accent hover:bg-accent-hover text-on-accent text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-accent-glow transition-all active:scale-[0.99]"
               >
                 {markingAttendance ? (
                   <>
@@ -723,7 +723,7 @@ export default function MemberDashboardPage() {
                 type="button"
                 onClick={handleStartWorkout}
                 disabled={startingWorkout}
-                className="w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-accent-glow transition-all active:scale-[0.99]"
+                className="w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-accent-glow transition-all active:scale-[0.99]"
               >
                 {startingWorkout ? (
                   <>

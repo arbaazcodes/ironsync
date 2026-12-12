@@ -151,7 +151,7 @@ export function DietPlan({
             onClick={() => setActiveTab("today")}
             className={`py-2 px-4 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
               activeTab === "today"
-                ? "bg-accent text-white shadow-accent-glow"
+                ? "bg-accent text-on-accent shadow-accent-glow"
                 : "text-primary-muted hover:text-primary"
             }`}
           >
@@ -162,7 +162,7 @@ export function DietPlan({
             onClick={() => setActiveTab("week")}
             className={`py-2 px-4 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
               activeTab === "week"
-                ? "bg-accent text-white shadow-accent-glow"
+                ? "bg-accent text-on-accent shadow-accent-glow"
                 : "text-primary-muted hover:text-primary"
             }`}
           >

@@ -47,27 +47,27 @@ export function BlueprintMiniSummary() {
 
       <div className="grid grid-cols-3 gap-2 text-left">
         <div className="p-2.5 rounded-xl bg-surface-elevated/70 border border-border/50">
-          <span className="text-[10px] font-mono uppercase text-primary-dim block">Calories</span>
+          <span className="text-[11px] font-mono uppercase text-primary-dim block">Calories</span>
           <span className="text-base sm:text-lg font-extrabold text-primary tabular-nums">
             {metrics.calories}
           </span>
-          <span className="text-[10px] text-primary-muted block">kcal / day</span>
+          <span className="text-[11px] text-primary-muted block">kcal / day</span>
         </div>
 
         <div className="p-2.5 rounded-xl bg-surface-elevated/70 border border-border/50">
-          <span className="text-[10px] font-mono uppercase text-primary-dim block">Protein</span>
+          <span className="text-[11px] font-mono uppercase text-primary-dim block">Protein</span>
           <span className="text-base sm:text-lg font-extrabold text-accent tabular-nums">
             {metrics.protein}
           </span>
-          <span className="text-[10px] text-primary-muted block">Daily target</span>
+          <span className="text-[11px] text-primary-muted block">Daily target</span>
         </div>
 
         <div className="p-2.5 rounded-xl bg-surface-elevated/70 border border-border/50">
-          <span className="text-[10px] font-mono uppercase text-primary-dim block">Split</span>
+          <span className="text-[11px] font-mono uppercase text-primary-dim block">Split</span>
           <span className="text-xs sm:text-sm font-bold text-primary mt-1 block">
             {metrics.split}
           </span>
-          <span className="text-[10px] text-primary-dim block">Customized</span>
+          <span className="text-[11px] text-primary-dim block">Customized</span>
         </div>
       </div>
 

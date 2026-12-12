@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import { CategoryPage } from "@/components/trainer/CategoryPage";
 import { BODY_PARTS, ROUTINES, routineDay, routineExercises } from "@/lib/trainer/routines";
+export async function generateMetadata({ params }: { params: Promise<{ category: string }> }) {
+  const { category } = await params;
+  const part = BODY_PARTS.find((p) => p.id === category);
+  return { title: part ? `${part.name} workouts` : "Explore", robots: { index: false } };
+}
 export default async function Page({
   params,
 }: {

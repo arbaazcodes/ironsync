@@ -94,7 +94,7 @@ export default function AdminOverviewPage() {
 
           <Link
             href="/admin/members?action=add"
-            className="py-2.5 px-4 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs uppercase tracking-wider shadow-accent-glow flex items-center gap-2 transition-all"
+            className="py-2.5 px-4 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-bold text-xs uppercase tracking-wider shadow-accent-glow flex items-center gap-2 transition-all"
           >
             <UserPlus className="w-4 h-4" />
             Add Member
@@ -233,7 +233,7 @@ export default function AdminOverviewPage() {
             </p>
             <Link
               href="/admin/members?action=add"
-              className="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold uppercase tracking-wider shadow-accent-glow"
+              className="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-accent hover:bg-accent-hover text-on-accent text-xs font-bold uppercase tracking-wider shadow-accent-glow"
             >
               <UserPlus className="w-3.5 h-3.5" />
               Add First Member

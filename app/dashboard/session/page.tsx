@@ -1,4 +1,5 @@
 import { SessionBuilder } from "@/components/trainer/SessionBuilder";
+export const metadata = { title: "Review workout", robots: { index: false } };
 export default async function Page({
   searchParams,
 }: {

@@ -310,7 +310,7 @@ function LoginContent() {
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
                     activeTab === "member"
-                      ? "bg-accent text-white shadow-sm"
+                      ? "bg-accent text-on-accent shadow-sm"
                       : "bg-surface border border-border text-primary-muted"
                   }`}
                 >
@@ -354,7 +354,7 @@ function LoginContent() {
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
                     activeTab === "admin"
-                      ? "bg-accent text-white shadow-sm"
+                      ? "bg-accent text-on-accent shadow-sm"
                       : "bg-surface border border-border text-primary-muted"
                   }`}
                 >
@@ -539,7 +539,7 @@ function LoginContent() {
                 <button
                   type="submit"
                   disabled={memberLoading}
-                  className="w-full py-3 px-4 bg-accent hover:bg-accent-hover active:scale-[0.99] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full py-3 px-4 bg-accent hover:bg-accent-hover active:scale-[0.99] text-on-accent font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {memberLoading ? (
                     <>
@@ -636,7 +636,7 @@ function LoginContent() {
                 <button
                   type="submit"
                   disabled={adminLoading || !isConfigured}
-                  className="w-full py-3 px-4 bg-accent hover:bg-accent-hover active:scale-[0.99] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full py-3 px-4 bg-accent hover:bg-accent-hover active:scale-[0.99] text-on-accent font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {adminLoading ? (
                     <>

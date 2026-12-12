@@ -86,7 +86,7 @@ export function WeekDietChart({
               onClick={() => setSelectedDayIdx(idx)}
               className={`px-4 py-3 rounded-2xl text-xs font-mono font-bold transition-all border shrink-0 text-left ${
                 isSelected
-                  ? "bg-accent border-accent text-white shadow-accent-glow"
+                  ? "bg-accent border-accent text-on-accent shadow-accent-glow"
                   : "bg-card border-border text-primary-muted hover:text-primary hover:border-accent/40 shadow-sm"
               }`}
             >
@@ -181,7 +181,7 @@ export function WeekDietChart({
                       </span>
                     </div>
 
-                    <span className="px-2.5 py-0.5 rounded-xl bg-accent text-white font-mono text-xs font-black shadow-accent-glow">
+                    <span className="px-2.5 py-0.5 rounded-xl bg-accent text-on-accent font-mono text-xs font-black shadow-accent-glow">
                       {meal.calories} kcal
                     </span>
                   </div>

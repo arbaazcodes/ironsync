@@ -166,7 +166,7 @@ export function NotificationBell({ audience, memberUuid }: NotificationBellProps
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-accent text-white text-[10px] font-mono font-black rounded-full flex items-center justify-center shadow-xs ring-2 ring-background animate-in zoom-in-50 duration-200">
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-accent text-on-accent text-[10px] font-mono font-black rounded-full flex items-center justify-center shadow-xs ring-2 ring-background animate-in zoom-in-50 duration-200">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}

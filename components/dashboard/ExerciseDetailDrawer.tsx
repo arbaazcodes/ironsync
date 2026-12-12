@@ -203,7 +203,7 @@ export function ExerciseDetailDrawer({
           {/* Hero Badges and Title */}
           <div className="absolute bottom-4 left-5 right-5 space-y-1">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-md bg-accent text-white font-mono text-[10px] font-bold tracking-wider uppercase shadow-[0_0_10px_rgba(255,30,30,0.5)]">
+              <span className="px-2.5 py-0.5 rounded-md bg-accent text-on-accent font-mono text-[10px] font-bold tracking-wider uppercase shadow-[0_0_10px_rgba(255,30,30,0.5)]">
                 {media.muscleGroup}
               </span>
               <span className="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm border border-white/10 font-mono text-[10px] text-white/80 uppercase">

@@ -66,7 +66,7 @@ export function DeleteAccountForm() {
     <Link href="/auth?mode=reset&next=%2Fdelete-account" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">Forgot your password?</Link>
     <label className="block text-sm font-medium" htmlFor="delete-confirmation">Type DELETE to confirm<input id="delete-confirmation" name="confirmation" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} pattern="DELETE" required disabled={busy} maxLength={6} aria-describedby="delete-warning" className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" /></label>
     <p id="delete-warning" className="text-xs leading-relaxed text-primary-muted">Saved plans, workouts, calendar choices and account details will be removed. Export anything you need before continuing.</p>
-    {error && <p role="alert" className="text-sm leading-relaxed text-accent">{error}</p>}
+    {error && <p role="alert" className="text-sm font-semibold leading-relaxed text-danger">{error}</p>}
     <div className="flex flex-col gap-3 sm:flex-row"><button type="submit" disabled={busy} className={primary + " disabled:cursor-wait disabled:opacity-60"}>{busy ? "Deleting account…" : "Permanently delete my account"}</button>{!busy && <Link href="/dashboard/profile" className={secondary}>Keep my account</Link>}</div>
   </form>;
 }

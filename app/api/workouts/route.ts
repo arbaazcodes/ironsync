@@ -7,9 +7,15 @@ export const dynamic = "force-dynamic";
 type Row = Database["public"]["Tables"]["workout_sessions"]["Row"];
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 function remote(row: Row) { return { session: workoutSchema.parse(row.snapshot), revision: row.revision, mutationId: row.last_mutation_id }; }
+function readable(row: Row) {
+  const parsed = workoutSchema.safeParse(row.snapshot);
+  if (!parsed.success) { console.error("Skipping unreadable workout snapshot", row.id); return null; }
+  return { session: parsed.data, revision: row.revision, mutationId: row.last_mutation_id };
+}
+class ServiceUnavailable extends Error {}
 async function identity() {
   const client = await createServerSupabaseClient();
-  if (!client) return null;
+  if (!client) throw new ServiceUnavailable();
   const { data: { user }, error } = await client.auth.getUser();
   return error || !user ? null : { client, user };
 }
@@ -27,7 +33,7 @@ export async function GET(request: Request) {
     }
     const { data, error } = await query.order("started_at", { ascending: false }).limit(from ? 1000 : 50);
     if (error) return json({ error: "Cloud workouts are unavailable. Your device draft is safe." }, 503);
-    return json({ sessions: (data || []).map(remote) });
+    return json({ sessions: (data || []).map(readable).filter(Boolean) });
   } catch { return json({ error: "Could not load workouts." }, 503); }
 }
 export async function PUT(request: Request) {

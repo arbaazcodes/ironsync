@@ -31,6 +31,18 @@ function completedSet() {
   return session;
 }
 describe("workout persistence", () => {
+  it("keeps an unreadable device draft as a backup before the cloud copy replaces it", async () => {
+    const disk = storage(); const cloud = backend();
+    const seed = controller("a", disk, cloud.api);
+    await seed.initialize(); seed.start(completedSet()); await seed.sync();
+    const corrupt = '{"version":1,"truncated';
+    disk.data.set(workoutStorageKey("a"), corrupt);
+    const store = controller("a", disk, cloud.api);
+    await store.initialize();
+    const backups = [...disk.data.entries()].filter(([key]) => key.startsWith(workoutStorageKey("a") + ":backup:unreadable-"));
+    expect(backups.map(([, value]) => value)).toEqual([corrupt]);
+    expect(store.getSnapshot().draft?.session.exercises[0].sets[0].completed).toBe(true);
+  });
   it("recovers a missing cloud row only after an explicit choice, retaining a backup and every set", async () => {
     const disk = storage(); const cloud = backend();
     const store = controller("a", disk, cloud.api);
